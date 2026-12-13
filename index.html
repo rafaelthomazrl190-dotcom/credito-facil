@@ -117,6 +117,41 @@
   .fipe-out span:last-child{text-align:right}
   .fipe-out .tot{border-top:1px solid color-mix(in srgb,var(--brand) 25%,#fff);margin-top:6px;padding-top:10px;font-size:1.2rem;font-weight:700;color:var(--brand)}
   .aviso-compra{background:#fff7e6;border:1px solid #f5d08a;border-radius:10px;padding:10px 12px;font-size:.9rem;margin-bottom:12px}
+  .vitrine{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:10px}
+  .prod{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;display:flex;flex-direction:column}
+  .prod .foto{aspect-ratio:4/3;background:var(--soft);display:grid;place-items:center;font-size:2.4rem;overflow:hidden}
+  .prod .foto img{width:100%;height:100%;object-fit:cover}
+  .prod .info{padding:12px;display:flex;flex-direction:column;gap:6px;flex:1}
+  .prod .cat{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+  .prod b{font-size:1rem}
+  .prod .desc{font-size:.85rem;color:var(--muted);margin:0}
+  .prod .preco{font-size:1.15rem;font-weight:700;color:var(--brand)}
+  .estq{font-size:.82rem;font-weight:600;color:var(--brand)}
+  .estq.zero{color:var(--err)}
+  .passo-q{display:flex;align-items:center;border:1px solid var(--line);border-radius:9px;overflow:hidden;width:max-content}
+  .passo-q button{border:0;background:var(--soft);color:var(--brand);width:36px;height:36px;font-size:1.2rem;font-weight:700;cursor:pointer}
+  .passo-q button:disabled{opacity:.4;cursor:default}
+  .passo-q span{min-width:38px;text-align:center;font-weight:600}
+  .prod .acoes{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:auto;padding-top:6px}
+  .prod .acoes .btn{flex:1 1 100%}
+  .prod .acoes .btn{flex:1;justify-content:center;padding:10px 8px;font-size:.9rem}
+  .btn-sm{background:var(--brand);color:#fff}
+  .btn-sm:disabled{background:#c9d1d9;cursor:default}
+  .sacola-btn{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:30;box-shadow:0 8px 24px rgba(0,0,0,.25);width:min(520px,calc(100% - 32px));justify-content:space-between}
+  .sacola-btn[hidden]{display:none}
+  .sac-item{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+  .sac-item .nm{flex:1;font-size:.92rem}
+  .sac-item .nm small{display:block;color:var(--muted)}
+  .sac-item .x{border:0;background:none;color:var(--err);font-size:1.1rem;cursor:pointer}
+  .sac-total{display:flex;justify-content:space-between;font-size:1.15rem;font-weight:700;color:var(--brand);padding:12px 0}
+  .adm-item{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .adm-item img,.adm-item .semfoto{width:54px;height:54px;border-radius:8px;object-fit:cover;background:var(--soft);display:grid;place-items:center}
+  .adm-item .nm{flex:1;min-width:140px;font-size:.92rem}
+  .adm-item .nm small{display:block;color:var(--muted)}
+  .lnk{border:0;background:none;color:var(--brand);font-weight:600;cursor:pointer;padding:6px}
+  .lnk.err{color:var(--err)}
+  textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:1rem;min-height:70px}
+  input[type=email],input[type=password]{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:9px;font-size:1rem;background:#fff}
   .btn-zap{background:#25d366;color:#fff;text-decoration:none;width:100%;justify-content:center;padding:15px;margin-top:8px}
   .btn-zap:hover{background:#1ebe5a}
   .passo{text-align:left;border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}
@@ -145,6 +180,7 @@
     <button type="button" class="pontos" id="btnMenu" aria-label="Mais opções" aria-expanded="false">⋮</button>
     <div class="menu-lista" id="menuLista" hidden>
       <button type="button" id="abrirDono">🔒 Área do dono</button>
+      <button type="button" data-ir="loja">🛒 Gerenciar loja</button>
     </div>
   </div>
 </div></header>
@@ -186,7 +222,7 @@
     <div class="opcoes">
       <button type="button" class="opcao" data-ir="emprestimo"><span class="ico">💰</span><b>Empréstimo</b><small>Simule o valor e peça seu crédito</small></button>
       <button type="button" class="opcao" data-ir="compra"><span class="ico">🚗</span><b>Compra</b><small>Compramos seu carro ou moto pela tabela FIPE</small></button>
-      <button type="button" class="opcao breve" id="opVenda" disabled><span class="ico">🏷️</span><b>Venda</b><small>Em breve</small></button>
+      <button type="button" class="opcao" data-ir="venda"><span class="ico">🛍️</span><b>Venda</b><small>Celulares, veículos e mais, com entrega combinada</small></button>
     </div>
   </div>
 </section>
@@ -371,6 +407,56 @@
   </section>
 </form>
 
+<section id="venda" hidden>
+  <button type="button" class="voltar" data-ir="inicio">← Voltar</button>
+  <div class="card">
+    <h2>Nossa loja</h2>
+    <p class="hint">Escolha a quantidade e coloque na sacola. O pedido é fechado pelo WhatsApp.</p>
+    <div class="chips" id="vCats"></div>
+    <div class="vitrine" id="vLista"><p class="hint">Carregando produtos...</p></div>
+  </div>
+  <div style="height:70px"></div>
+</section>
+
+<section id="lojaAdmin" hidden>
+  <button type="button" class="voltar" data-ir="inicio">← Voltar</button>
+  <div class="card" id="admLogin">
+    <h2>Gerenciar loja</h2>
+    <p class="hint">Entre com o usuário e a senha do dono.</p>
+    <div class="grid">
+      <div class="full field"><label for="admEmail">Usuário</label><input id="admEmail" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Ex.: investimentos"></div>
+      <div class="full field"><label for="admSenha">Senha</label><input id="admSenha" type="password" autocomplete="current-password"></div>
+    </div>
+    <p class="msg" id="admLoginMsg"></p>
+    <br><button type="button" class="btn btn-main" id="admEntrar">Entrar</button>
+  </div>
+  <div id="admPainel" hidden>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+        <h2 id="admFormTit">Novo produto</h2>
+        <button type="button" class="lnk" id="admSair">Sair</button>
+      </div>
+      <div class="grid" style="margin-top:12px">
+        <div class="full field"><label for="pNome">Nome do produto</label><input id="pNome" type="text" placeholder="Ex.: iPhone 13 128 GB"><div class="msg">Informe o nome.</div></div>
+        <div class="field"><label for="pCat">Categoria</label><select id="pCat"><option>Celulares</option><option>Veículos</option><option>Outros</option></select></div>
+        <div class="field"><label for="pPreco">Preço (R$)</label><input id="pPreco" type="text" inputmode="decimal" placeholder="Ex.: 2.500,00"><div class="msg">Informe o preço.</div></div>
+        <div class="field"><label for="pEstoque">Quantidade em estoque</label><input id="pEstoque" type="text" inputmode="numeric" placeholder="Ex.: 3"><div class="msg">Informe a quantidade.</div></div>
+        <div class="field"><label for="pVisivel">Aparece na loja?</label><select id="pVisivel"><option value="1">Sim</option><option value="0">Não (oculto)</option></select></div>
+        <div class="full field"><label for="pDesc">Descrição <span class="opt">(opcional)</span></label><textarea id="pDesc" placeholder="Ex.: Seminovo, com caixa e carregador"></textarea></div>
+        <div class="full"><label class="drop" id="pFotoDrop" style="min-height:130px"><input type="file" id="pFoto" accept="image/jpeg,image/png,image/webp"><span class="ico">📷</span><strong>Foto do produto</strong><small>Opcional · até 10 MB</small></label></div>
+      </div>
+      <p class="msg" id="admMsg"></p>
+      <br><button type="button" class="btn btn-main" id="admSalvar">Salvar produto</button>
+      <button type="button" class="btn btn-out" id="admCancelar" style="width:100%;justify-content:center;margin-top:8px" hidden>Cancelar edição</button>
+    </div>
+    <div class="card">
+      <h2>Produtos cadastrados</h2>
+      <p class="hint">Use − e + para ajustar o estoque quando vender ou chegar produto.</p>
+      <div id="admLista"><p class="hint">Carregando...</p></div>
+    </div>
+  </div>
+</section>
+
 <section class="card done" id="done">
   <div class="ok">✅</div>
   <h2 style="justify-content:center" id="dTitulo">Faltam 2 passos rápidos</h2>
@@ -399,12 +485,29 @@
 </section>
 </main>
 
+<button type="button" class="btn btn-main sacola-btn" id="sacolaBtn" hidden><span>🛍️ Sacola (<span id="sacQtd">0</span>)</span><span id="sacTot"></span></button>
+
+<div class="fundo" id="modalSacola" hidden>
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center"><h2>Sua sacola</h2><button type="button" class="lnk" id="sacFechar">Fechar</button></div>
+    <div id="sacItens"></div>
+    <div class="sac-total"><span>Total</span><span id="sacTotal"></span></div>
+    <div class="grid">
+      <div class="full field"><label for="sNome">Seu nome</label><input id="sNome" type="text" autocomplete="name"><div class="msg">Informe o seu nome.</div></div>
+      <div class="full field"><label for="sTel">Seu WhatsApp</label><input id="sTel" type="tel" inputmode="numeric" maxlength="15" placeholder="(00) 00000-0000"><div class="msg">Telefone incompleto.</div></div>
+    </div>
+    <br><a class="btn btn-zap" id="sacFinalizar" href="#" target="_blank" rel="noopener">Finalizar pedido pelo WhatsApp</a>
+    <p class="note">O pagamento e a entrega são combinados com a <span data-nome></span> pelo WhatsApp.</p>
+  </div>
+</div>
+
 <div class="barra" id="barra"><div class="wrap">
   <div><small>Você pede</small><strong id="bValor"></strong></div>
   <div class="lado"><small>Total a pagar · <span id="bTaxa"></span></small><strong id="bTotal"></strong></div>
 </div></div>
 
 <script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
 <script>
 const $ = id => document.getElementById(id);
 const so = v => String(v).replace(/\D/g,'');
@@ -517,7 +620,7 @@ $('cpf').addEventListener('input', e => {
   v = v.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2');
   e.target.value = v;
 });
-['tel','telMae','telPai','zapDono','cTel'].forEach(id => $(id).addEventListener('input', e => {
+['tel','telMae','telPai','zapDono','cTel','sTel'].forEach(id => $(id).addEventListener('input', e => {
   let v = so(e.target.value).slice(0,11);
   v = v.length > 10 ? v.replace(/(\d{2})(\d{5})(\d{0,4})/,'($1) $2-$3')
     : v.replace(/(\d{2})(\d{0,4})(\d{0,4})/,'($1) $2-$3');
@@ -566,7 +669,7 @@ $('btnLoc').addEventListener('click', () => {
 });
 
 // Fotos com prévia
-document.querySelectorAll('.drop input').forEach(inp => {
+document.querySelectorAll('.drop input:not(#pFoto)').forEach(inp => {
   inp.addEventListener('change', () => {
     const drop = inp.parentElement, f = inp.files[0];
     if (!f) return;
@@ -739,13 +842,16 @@ function mostrar(t){
   $('inicio').hidden = t !== 'inicio';
   $('form').hidden = t !== 'emprestimo';
   $('formCompra').hidden = t !== 'compra';
+  $('venda').hidden = t !== 'venda';
+  $('lojaAdmin').hidden = t !== 'loja';
+  if (window.aoMostrar) aoMostrar(t);
   $('done').style.display = t === 'done' ? 'block' : 'none';
   $('barra').style.display = t === 'emprestimo' ? '' : 'none';
-  $('subtitulo').textContent = {inicio:'Escolha o que você precisa.', emprestimo:'Simule o valor e envie seus dados. Leva uns 3 minutos.', compra:'Veja quanto pagamos no seu veículo.'}[t] || '';
+  $('subtitulo').textContent = {inicio:'Escolha o que você precisa.', emprestimo:'Simule o valor e envie seus dados. Leva uns 3 minutos.', compra:'Veja quanto pagamos no seu veículo.', venda:'Escolha os produtos e monte sua sacola.', loja:'Área do dono · produtos e estoque.'}[t] || '';
   if (t === 'compra' && !marcasPedidas) { marcasPedidas = true; carregarMarcas(); }
   window.scrollTo({top:0, behavior:'smooth'});
 }
-const rota = () => { const h = location.hash.slice(1); mostrar(['emprestimo','compra'].includes(h) ? h : 'inicio'); };
+const rota = () => { const h = location.hash.slice(1); mostrar(['emprestimo','compra','venda','loja'].includes(h) ? h : 'inicio'); };
 document.addEventListener('click', e => { const b = e.target.closest('[data-ir]'); if (!b) return; const h = b.dataset.ir === 'inicio' ? '' : b.dataset.ir; if (location.hash.slice(1) === h) rota(); else location.hash = h; });
 window.addEventListener('hashchange', rota);
 
@@ -844,7 +950,7 @@ $('formCompra').addEventListener('submit', e => {
   doisPassos(linhas, destino, '');
 });
 
-rota();
 </script>
+<script src="loja.js"></script>
 </body>
 </html>
