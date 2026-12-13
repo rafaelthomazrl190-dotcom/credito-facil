@@ -105,6 +105,9 @@
   .btn-zap:hover{background:#1ebe5a}
   .passo{text-align:left;border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}
   .passo > b{display:block}
+  .prog{height:10px;border-radius:99px;background:var(--soft);overflow:hidden;margin:10px 0 4px}
+  .prog i{display:block;height:100%;width:0;background:var(--brand);transition:width .2s}
+  .passo[hidden]{display:none}
   .arq-lista{display:grid;gap:8px;margin-top:8px}
   .arq-lista .btn{width:100%;justify-content:flex-start}
   .resumo span{min-width:0;overflow-wrap:anywhere}
@@ -236,7 +239,7 @@
     <div class="roteiro">"Eu, <b id="rNome">[seu nome completo]</b>, CPF <b id="rCpf">[seu CPF]</b>, estou solicitando <b id="rValor"></b> no plano <b id="rPlano"></b>, para pagar <b id="rTotal"></b> até <b id="rVence"></b>."</div>
     <label class="vdrop" id="vdrop">
       <input type="file" accept="video/*" capture="user" id="video">
-      <span class="ico">🎥</span><strong>Gravar ou enviar vídeo</strong><small id="vInfo">MP4 ou MOV · até 100 MB</small>
+      <span class="ico">🎥</span><strong>Gravar ou enviar vídeo</strong><small id="vInfo">MP4 ou MOV · até 50 MB</small>
     </label>
     <video id="vPrev" controls playsinline></video>
     <p class="msg" id="videoMsg">Envie o vídeo de confirmação.</p>
@@ -256,14 +259,19 @@
 
 <section class="card done" id="done">
   <div class="ok">✅</div>
-  <h2 style="justify-content:center">Faltam 2 passos rápidos</h2>
+  <h2 style="justify-content:center" id="dTitulo">Faltam 2 passos rápidos</h2>
   <p class="hint" id="dAviso">Envie o pedido e depois as fotos e o vídeo para o WhatsApp da <span data-nome></span>.</p>
-  <div class="passo">
-    <b>Passo 1 · Enviar o pedido</b>
-    <small>Abre a conversa com a mensagem pronta. Toque em enviar e volte para esta página.</small>
+  <div class="passo" id="envio" hidden>
+    <b>Enviando fotos e vídeo...</b>
+    <div class="prog"><i id="prog"></i></div>
+    <small id="progTxt">0%</small>
+  </div>
+  <div class="passo" id="passo1">
+    <b id="p1Tit">Passo 1 · Enviar o pedido</b>
+    <small id="p1Txt">Abre a conversa com a mensagem pronta. Toque em enviar e volte para esta página.</small>
     <a class="btn btn-zap" id="btnZap" href="#" target="_blank" rel="noopener">1 · Enviar pedido pelo WhatsApp</a>
   </div>
-  <div class="passo">
+  <div class="passo" id="passo2">
     <b>Passo 2 · Enviar fotos e vídeo</b>
     <small id="arqAviso">Toque no botão, escolha <b>WhatsApp</b> e depois a conversa da <b data-nome></b>.</small>
     <button type="button" class="btn btn-zap" id="btnArq">2 · Enviar fotos e vídeo</button>
@@ -289,7 +297,7 @@ const so = v => String(v).replace(/\D/g,'');
 
 // Configuração do cliente (arquivo config.js). Valores padrão se faltar algo.
 const C = Object.assign({
-  id: 'credito', nome: 'Crédito', whatsapp: '', cor: '#0f6b4f', logo: '', senhaDono: '1234',
+  id: 'credito', nome: 'Crédito', whatsapp: '', supabaseUrl: '', supabaseChave: '', bucket: 'pedidos', cor: '#0f6b4f', logo: '', senhaDono: '1234',
   valores: [100,200,300,500,1000],
   planos: [{nome:'Quinzenal', dias:15, taxa:40}, {nome:'Mensal', dias:30, taxa:60}]
 }, window.CONFIG || {});
@@ -423,7 +431,7 @@ $('nome').addEventListener('input', rot); $('cpf').addEventListener('input', rot
 $('video').addEventListener('change', () => {
   const f = $('video').files[0]; if (!f) return;
   const mb = f.size / 1048576;
-  if (mb > 100) { $('video').value = ''; $('vInfo').textContent = 'Vídeo grande demais (' + mb.toFixed(0) + ' MB). Grave um mais curto.'; return; }
+  if (mb > 50) { $('video').value = ''; $('vInfo').textContent = 'Vídeo grande demais (' + mb.toFixed(0) + ' MB). Grave um mais curto.'; return; }
   $('vdrop').classList.add('has'); $('vdrop').classList.remove('invalid'); $('videoMsg').style.display = 'none';
   $('vdrop').querySelector('strong').textContent = 'Trocar vídeo';
   $('vInfo').textContent = f.name + ' · ' + mb.toFixed(1) + ' MB';
@@ -499,15 +507,71 @@ $('form').addEventListener('submit', e => {
     ['Localização', loc ? `https://www.google.com/maps?q=${loc.lat},${loc.lng}` : 'não enviada'], ['Fotos', `${fotos} arquivo(s)`], ['Vídeo', $('video').files.length ? 'enviado' : 'não enviado']
   ];
   $('resumo').innerHTML = linhas.map(([k,v]) => `<div><span>${k}</span><span>${v.replace(/</g,'&lt;')}</span></div>`).join('');
-  const texto = `*Novo pedido de crédito · ${C.nome}*\n\n` + linhas.map(([k,v]) => `*${k}:* ${v}`).join('\n')
-    + '\n\n(As fotos e o vídeo vão na mensagem seguinte.)';
   const destino = zapDono ? '55' + zapDono : '';
-  const url = 'https://wa.me/' + destino + '?text=' + encodeURIComponent(texto);
-  $('btnZap').href = url;
-  if (!destino) $('dAviso').textContent = 'O dono ainda não cadastrou o número de WhatsApp (menu ⋮ › Área do dono). Por enquanto o WhatsApp abre para você escolher o contato.';
   $('form').style.display = 'none'; $('barra').style.display = 'none'; $('done').style.display = 'block';
   window.scrollTo({top:0,behavior:'smooth'});
+  if (C.supabaseUrl && C.supabaseChave) { enviarArquivos(linhas, destino); return; }
+  doisPassos(linhas, destino, '');
 });
+
+// Monta a mensagem e o link do WhatsApp
+const montarTexto = (linhas, fim) => `*Novo pedido de crédito · ${C.nome}*\n\n` + linhas.map(([k,v]) => `*${k}:* ${v}`).join('\n') + fim;
+const zapUrl = (destino, texto) => 'https://wa.me/' + destino + '?text=' + encodeURIComponent(texto);
+function doisPassos(linhas, destino, motivo){
+  $('envio').hidden = true; $('passo1').hidden = false; $('passo2').hidden = false;
+  $('dTitulo').textContent = 'Faltam 2 passos rápidos';
+  $('dAviso').textContent = motivo || ('Envie o pedido e depois as fotos e o vídeo para o WhatsApp da ' + C.nome + '.');
+  if (!destino) $('dAviso').textContent = 'O dono ainda não cadastrou o número de WhatsApp. Por enquanto o WhatsApp abre para você escolher o contato.';
+  $('btnZap').href = zapUrl(destino, montarTexto(linhas, '\n\n(As fotos e o vídeo vão na mensagem seguinte.)'));
+}
+
+// Envio dos arquivos para o Supabase: a mensagem leva um link para cada arquivo
+const base = () => C.supabaseUrl.replace(/\/+$/,'');
+const caminhoUrl = c => c.split('/').map(encodeURIComponent).join('/');
+function subir(file, caminho, aoProgredir){
+  return new Promise((ok, erro) => {
+    const x = new XMLHttpRequest();
+    x.open('POST', base() + '/storage/v1/object/' + C.bucket + '/' + caminhoUrl(caminho));
+    x.setRequestHeader('apikey', C.supabaseChave);
+    if (C.supabaseChave.startsWith('eyJ')) x.setRequestHeader('Authorization', 'Bearer ' + C.supabaseChave);
+    x.setRequestHeader('Content-Type', file.type || 'application/octet-stream');
+    x.setRequestHeader('x-upsert', 'false');
+    x.upload.onprogress = e => { if (e.lengthComputable) aoProgredir(e.loaded); };
+    x.onload = () => x.status < 300 ? ok() : erro(new Error('erro ' + x.status + ' ' + (x.responseText || '').slice(0, 120)));
+    x.onerror = () => erro(new Error('sem conexão'));
+    x.send(file);
+  });
+}
+async function enviarArquivos(linhas, destino){
+  const lista = arquivosDoPedido();
+  $('passo1').hidden = true; $('passo2').hidden = true; $('envio').hidden = false;
+  $('dTitulo').textContent = 'Enviando suas fotos e vídeo';
+  $('dAviso').textContent = 'Não feche esta página. Pode levar até 1 minuto.';
+  const pasta = new Date().toLocaleDateString('sv-SE') + '/' + crypto.randomUUID();
+  const total = lista.reduce((s, a) => s + a.file.size, 0) || 1;
+  let feito = 0; const links = [];
+  const prog = n => { const p = Math.min(100, Math.round((feito + n) / total * 100)); $('prog').style.width = p + '%'; $('progTxt').textContent = p + '%'; };
+  try {
+    for (const a of lista) {
+      const caminho = pasta + '/' + a.file.name;
+      await subir(a.file, caminho, prog);
+      feito += a.file.size; prog(0);
+      links.push([a.rotulo, base() + '/storage/v1/object/public/' + C.bucket + '/' + caminhoUrl(caminho)]);
+    }
+  } catch (e) {
+    doisPassos(linhas, destino, 'Não deu para enviar os arquivos por aqui (' + e.message + '). Use os 2 passos abaixo.');
+    return;
+  }
+  const url = zapUrl(destino, montarTexto(linhas, '\n\n*Fotos e vídeo (toque para abrir):*\n' + links.map(([k, v]) => `• ${k}: ${v}`).join('\n')));
+  $('envio').hidden = true; $('passo1').hidden = false;
+  $('dTitulo').textContent = 'Fotos e vídeo enviados ✔';
+  $('dAviso').textContent = 'Agora é só mandar a mensagem no WhatsApp.';
+  $('p1Tit').textContent = 'Último passo · Enviar o pedido';
+  $('p1Txt').textContent = 'A mensagem já leva as fotos e o vídeo como links. No WhatsApp, toque em enviar.';
+  $('btnZap').textContent = 'Enviar pedido pelo WhatsApp';
+  $('btnZap').href = url;
+  setTimeout(() => { try { window.location.href = url; } catch(_) {} }, 1200);
+}
 
 // Passo 2: fotos e vídeo pelo compartilhamento do celular
 const semAcento = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
