@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crédito Fácil · Solicitação de crédito</title>
+<meta name="claude:search" content="Formulário de solicitação de crédito em português. A pessoa simula o valor e escolhe o plano quinzenal ou mensal, preenche dados pessoais, endereço com CEP, localização e envia fotos de documento, selfie e da casa, e grava um vídeo lendo o pedido. No fim, o pedido vai para o WhatsApp do dono com todas as respostas. Um menu de três pontinhos no topo abre a área do dono, onde ele muda os planos e as porcentagens. Uma barra fixa no rodapé mostra o valor pedido e o total a pagar. Layout simples em cartões verdes e brancos, pensado para celular.">
+
+<style>
+  :root{
+    --bg:#f4f6f8; --card:#fff; --text:#1d2433; --muted:#6b7385;
+    --line:#dfe3ea; --brand:#0f6b4f; --brand-2:#0c5640; --soft:#e8f4ef; --err:#c0392b;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.45}
+  header{background:var(--brand);color:#fff;padding:22px 16px}
+  header .wrap{max-width:720px;margin:0 auto}
+  header h1{margin:0;font-size:1.35rem}
+  header p{margin:4px 0 0;opacity:.85;font-size:.95rem}
+  main{max-width:720px;margin:0 auto;padding:18px 16px 60px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:16px}
+  .card h2{margin:0 0 4px;font-size:1.05rem;display:flex;align-items:center;gap:10px}
+  .card h2 .n{background:var(--soft);color:var(--brand);width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:.9rem}
+  .card .hint{margin:0 0 14px;color:var(--muted);font-size:.9rem}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .full{grid-column:1/-1}
+  label{display:block;font-size:.88rem;font-weight:600;margin-bottom:5px}
+  label .opt{font-weight:400;color:var(--muted)}
+  input[type=text],input[type=tel],input[type=date]{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:9px;font-size:1rem;background:#fff}
+  input:focus{outline:2px solid var(--brand);outline-offset:1px;border-color:var(--brand)}
+  .invalid input{border-color:var(--err)}
+  .msg{color:var(--err);font-size:.8rem;margin-top:4px;display:none}
+  .invalid .msg{display:block}
+  .btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:10px;padding:12px 18px;font-size:1rem;font-weight:600;cursor:pointer}
+  .btn-main{background:var(--brand);color:#fff;width:100%;justify-content:center;padding:15px}
+  .btn-main:hover{background:var(--brand-2)}
+  .btn-out{background:var(--soft);color:var(--brand)}
+  .uploads{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+  .drop{border:2px dashed var(--line);border-radius:12px;padding:12px;text-align:center;cursor:pointer;position:relative;min-height:170px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;background:#fafbfc}
+  .drop:hover{border-color:var(--brand)}
+  .drop input{position:absolute;inset:0;opacity:0;cursor:pointer}
+  .drop .ico{font-size:1.8rem}
+  .drop strong{font-size:.92rem}
+  .drop small{color:var(--muted)}
+  .drop img{max-width:100%;max-height:120px;border-radius:8px;object-fit:cover}
+  .drop.has{border-style:solid;border-color:var(--brand);background:#fff}
+  .drop.invalid{border-color:var(--err)}
+  .loc-box{margin-top:12px;padding:12px;border-radius:10px;background:var(--soft);font-size:.92rem;display:none}
+  .loc-box a{color:var(--brand);font-weight:600}
+  .check{display:flex;gap:10px;align-items:flex-start;font-size:.9rem}
+  .check input{margin-top:3px;width:18px;height:18px;accent-color:var(--brand)}
+  .note{font-size:.8rem;color:var(--muted);text-align:center;margin-top:10px}
+  .done{display:none;text-align:center}
+  .done .ok{font-size:3rem}
+  .resumo{text-align:left;font-size:.92rem;border-top:1px solid var(--line);margin-top:14px;padding-top:10px}
+  .resumo div{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid #f0f2f5}
+  .resumo span:first-child{color:var(--muted)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+  .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 16px;font-size:.95rem;font-weight:600;cursor:pointer;color:var(--text)}
+  .chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+  .sim-out{margin-top:14px;border-radius:12px;background:var(--soft);padding:14px 16px}
+  .sim-out div{display:flex;justify-content:space-between;padding:4px 0;font-size:.95rem}
+  .sim-out .tot{border-top:1px solid #cfe5da;margin-top:6px;padding-top:10px;font-size:1.15rem;font-weight:700;color:var(--brand)}
+  .tag{font-size:.75rem;font-weight:600;color:var(--brand);background:var(--soft);border-radius:6px;padding:2px 6px;margin-left:6px}
+  .barra{position:sticky;bottom:0;z-index:5;background:var(--brand);color:#fff;box-shadow:0 -4px 16px rgba(0,0,0,.12)}
+  .barra .wrap{max-width:720px;margin:0 auto;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .barra small{display:block;opacity:.85;font-size:.8rem}
+  .barra strong{font-size:1.25rem}
+  .barra .lado{text-align:right}
+  .planos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .plano{border:2px solid var(--line);border-radius:12px;padding:12px 14px;background:#fff;cursor:pointer;text-align:left;font:inherit;color:var(--text)}
+  .plano.on{border-color:var(--brand);background:var(--soft)}
+  .plano b{display:block;font-size:1rem}
+  .plano small{display:block;color:var(--muted);font-size:.82rem;margin:2px 0 6px}
+  .plano span{font-weight:700;color:var(--brand);font-size:1.05rem}
+  .roteiro{background:var(--soft);border-left:4px solid var(--brand);border-radius:8px;padding:12px 14px;font-size:.95rem;margin-bottom:12px}
+  .vdrop{border:2px dashed var(--line);border-radius:12px;padding:18px;text-align:center;cursor:pointer;position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;background:#fafbfc}
+  .vdrop:hover{border-color:var(--brand)}
+  .vdrop input{position:absolute;inset:0;opacity:0;cursor:pointer}
+  .vdrop .ico{font-size:1.8rem}
+  .vdrop small{color:var(--muted)}
+  .vdrop.has{border-style:solid;border-color:var(--brand);background:#fff}
+  .vdrop.invalid{border-color:var(--err)}
+  #vPrev{display:none;width:100%;max-height:360px;margin-top:12px;border-radius:12px;background:#000}
+  .topo{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+  .menu{position:relative}
+  .pontos{background:transparent;border:0;color:#fff;font-size:1.6rem;line-height:1;width:44px;height:44px;border-radius:50%;cursor:pointer}
+  .pontos:hover,.pontos[aria-expanded=true]{background:rgba(255,255,255,.15)}
+  .menu-lista{position:absolute;right:0;top:48px;background:#fff;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.18);min-width:190px;overflow:hidden;z-index:20}
+  .menu-lista button{display:block;width:100%;text-align:left;border:0;background:#fff;padding:13px 16px;font-size:.95rem;cursor:pointer;color:var(--text)}
+  .menu-lista button:hover{background:var(--soft)}
+  .fundo{position:fixed;inset:0;background:rgba(10,20,30,.5);display:grid;place-items:center;padding:16px;z-index:50}
+  .fundo[hidden],.menu-lista[hidden]{display:none}
+  .modal{background:#fff;border-radius:14px;padding:20px;width:100%;max-width:560px;max-height:90vh;overflow:auto}
+  .modal.pequeno{max-width:360px}
+  .modal h2{margin:0 0 4px;font-size:1.15rem}
+  .modal input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:9px;font-size:1rem}
+  .acoes{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .linha-plano{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:8px;align-items:end;padding:10px 0;border-bottom:1px solid #f0f2f5}
+  .linha-plano label{font-size:.78rem;font-weight:600;margin-bottom:3px}
+  .linha-plano .rm{background:transparent;border:1px solid var(--line);border-radius:9px;width:44px;height:44px;cursor:pointer;color:var(--err);font-size:1.1rem}
+  @media (max-width:560px){.linha-plano{grid-template-columns:1fr 1fr}.linha-plano > div:first-child{grid-column:1/-1}}
+  .btn-zap{background:#25d366;color:#fff;text-decoration:none;width:100%;justify-content:center;padding:15px;margin-top:8px}
+  .btn-zap:hover{background:#1ebe5a}
+  @media (max-width:560px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="wrap topo">
+  <div>
+    <h1>Crédito Fácil</h1>
+    <p>Simule o valor e envie seus dados. Leva uns 3 minutos.</p>
+  </div>
+  <div class="menu">
+    <button type="button" class="pontos" id="btnMenu" aria-label="Mais opções" aria-expanded="false">⋮</button>
+    <div class="menu-lista" id="menuLista" hidden>
+      <button type="button" id="abrirDono">🔒 Área do dono</button>
+    </div>
+  </div>
+</div></header>
+
+<div class="fundo" id="modalPin" hidden>
+  <div class="modal pequeno" role="dialog" aria-labelledby="tPin">
+    <h2 id="tPin">Área do dono</h2>
+    <p class="hint">Digite a senha para entrar.</p>
+    <input type="password" id="pin" inputmode="numeric" placeholder="Senha" autocomplete="off">
+    <p class="msg" id="pinMsg" style="margin-top:6px">Senha incorreta.</p>
+    <div class="acoes">
+      <button type="button" class="btn btn-out" data-fechar>Cancelar</button>
+      <button type="button" class="btn btn-main" id="entrar" style="width:auto">Entrar</button>
+    </div>
+  </div>
+</div>
+
+<div class="fundo" id="modalDono" hidden>
+  <div class="modal" role="dialog" aria-labelledby="tDono">
+    <h2 id="tDono">Planos e porcentagens</h2>
+    <p class="hint">O que você mudar aqui aparece na hora para o cliente.</p>
+    <div class="field" style="margin:10px 0 6px"><label for="zapDono">WhatsApp do dono (recebe os pedidos)</label><input id="zapDono" type="tel" inputmode="numeric" placeholder="(00) 00000-0000"></div>
+    <div id="listaPlanos"></div>
+    <button type="button" class="btn btn-out" id="addPlano" style="margin-top:6px">+ Adicionar plano</button>
+    <p class="msg" id="donoMsg">Preencha nome, dias e porcentagem de todos os planos.</p>
+    <div class="acoes">
+      <button type="button" class="btn btn-out" id="padrao">Voltar ao padrão</button>
+      <button type="button" class="btn btn-out" data-fechar>Fechar</button>
+      <button type="button" class="btn btn-main" id="salvarPlanos" style="width:auto">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<main>
+<form id="form" novalidate>
+
+  <section class="card">
+    <h2><span class="n">1</span>Simule seu crédito</h2>
+    <p class="hint">Escolha um valor ou digite quanto você precisa.</p>
+    <div class="chips" id="chips"></div>
+    <div class="grid">
+      <div class="field"><label for="valor">Valor que você quer (R$)</label><input id="valor" type="text" inputmode="numeric" value="100" required><div class="msg">Informe um valor.</div></div>
+    </div>
+    <label style="margin-top:14px">Escolha o plano <span class="tag">porcentagens definidas pelo dono</span></label>
+    <div class="planos" id="planos"></div>
+    <div class="sim-out">
+      <div><span>Valor solicitado</span><span id="oValor"></span></div>
+      <div><span>Plano</span><span id="oPlano"></span></div>
+      <div><span>Acréscimo (<span id="oTaxa"></span>)</span><span id="oJuros"></span></div>
+      <div><span>Vencimento</span><span id="oVence"></span></div>
+      <div class="tot"><span>Total a pagar</span><span id="oTotal"></span></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">2</span>Seus dados</h2>
+    <p class="hint">Como está no seu documento.</p>
+    <div class="grid">
+      <div class="full field"><label for="nome">Nome completo</label><input id="nome" type="text" required autocomplete="name"><div class="msg">Preencha o nome.</div></div>
+      <div class="field"><label for="cpf">CPF</label><input id="cpf" type="text" inputmode="numeric" maxlength="14" placeholder="000.000.000-00" required><div class="msg">CPF incompleto.</div></div>
+      <div class="field"><label for="nasc">Data de nascimento</label><input id="nasc" type="date" required><div class="msg">Informe a data.</div></div>
+      <div class="field"><label for="tel">Telefone / WhatsApp</label><input id="tel" type="tel" inputmode="numeric" maxlength="15" placeholder="(00) 00000-0000" required autocomplete="tel"><div class="msg">Telefone incompleto.</div></div>
+      <div class="field"><label for="email">E-mail <span class="opt">(opcional)</span></label><input id="email" type="text" inputmode="email" autocomplete="email"></div>
+      <div class="field"><label for="mae">Nome da mãe</label><input id="mae" type="text" required><div class="msg">Preencha o nome da mãe.</div></div>
+      <div class="field"><label for="telMae">Telefone da mãe <span class="opt">(opcional)</span></label><input id="telMae" class="fone" type="tel" inputmode="numeric" maxlength="15" placeholder="(00) 00000-0000"><div class="msg">Telefone incompleto.</div></div>
+      <div class="field"><label for="pai">Nome do pai <span class="opt">(opcional)</span></label><input id="pai" type="text"></div>
+      <div class="field"><label for="telPai">Telefone do pai <span class="opt">(opcional)</span></label><input id="telPai" class="fone" type="tel" inputmode="numeric" maxlength="15" placeholder="(00) 00000-0000"><div class="msg">Telefone incompleto.</div></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">3</span>Endereço</h2>
+    <p class="hint">Digite o CEP que o resto se preenche sozinho.</p>
+    <div class="grid">
+      <div class="field"><label for="cep">CEP</label><input id="cep" type="text" inputmode="numeric" maxlength="9" placeholder="00000-000" required><div class="msg">CEP inválido.</div></div>
+      <div class="field"><label for="num">Número</label><input id="num" type="text" required><div class="msg">Informe o número.</div></div>
+      <div class="full field"><label for="rua">Rua</label><input id="rua" type="text" required><div class="msg">Informe a rua.</div></div>
+      <div class="field"><label for="bairro">Bairro</label><input id="bairro" type="text" required><div class="msg">Informe o bairro.</div></div>
+      <div class="field"><label for="comp">Complemento <span class="opt">(opcional)</span></label><input id="comp" type="text"></div>
+      <div class="field"><label for="cidade">Cidade</label><input id="cidade" type="text" required><div class="msg">Informe a cidade.</div></div>
+      <div class="field"><label for="uf">Estado</label><input id="uf" type="text" maxlength="2" required><div class="msg">Informe o estado.</div></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">4</span>Localização</h2>
+    <p class="hint">Toque no botão e permita o acesso. Usamos só para confirmar o endereço.</p>
+    <button type="button" class="btn btn-out" id="btnLoc">📍 Usar minha localização</button>
+    <div class="loc-box" id="locBox"></div>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">5</span>Fotos</h2>
+    <p class="hint">Fotos nítidas, com boa luz e sem cortar as bordas.</p>
+    <div class="uploads">
+      <label class="drop" data-req="1"><input type="file" accept="image/*" capture="environment" name="docFrente"><span class="ico">🪪</span><strong>Documento (frente)</strong><small>RG ou CNH</small></label>
+      <label class="drop" data-req="1"><input type="file" accept="image/*" capture="environment" name="docVerso"><span class="ico">🪪</span><strong>Documento (verso)</strong><small>RG ou CNH</small></label>
+      <label class="drop" data-req="1"><input type="file" accept="image/*" capture="user" name="selfie"><span class="ico">🤳</span><strong>Selfie com o documento</strong><small>Rosto e documento visíveis</small></label>
+      <label class="drop" data-req="1"><input type="file" accept="image/*" capture="environment" name="casa"><span class="ico">🏠</span><strong>Foto da casa</strong><small>Frente, com o número</small></label>
+      <label class="drop"><input type="file" accept="image/*,application/pdf" name="comprovante"><span class="ico">🧾</span><strong>Comprovante de residência</strong><small>Opcional · conta de luz ou água</small></label>
+    </div>
+    <p class="msg" id="fotosMsg" style="margin-top:10px">Envie as 4 fotos obrigatórias.</p>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">6</span>Vídeo de confirmação</h2>
+    <p class="hint">Grave um vídeo curto (até 1 minuto), olhando para a câmera, lendo o texto abaixo.</p>
+    <div class="roteiro">"Eu, <b id="rNome">[seu nome completo]</b>, CPF <b id="rCpf">[seu CPF]</b>, estou solicitando <b id="rValor"></b> no plano <b id="rPlano"></b>, para pagar <b id="rTotal"></b> até <b id="rVence"></b>."</div>
+    <label class="vdrop" id="vdrop">
+      <input type="file" accept="video/*" capture="user" id="video">
+      <span class="ico">🎥</span><strong>Gravar ou enviar vídeo</strong><small id="vInfo">MP4 ou MOV · até 100 MB</small>
+    </label>
+    <video id="vPrev" controls playsinline></video>
+    <p class="msg" id="videoMsg">Envie o vídeo de confirmação.</p>
+  </section>
+
+  <section class="card">
+    <div class="check field" id="aceiteWrap">
+      <input type="checkbox" id="aceite">
+      <label for="aceite" style="font-weight:400">Autorizo o uso destes dados e fotos apenas para analisar o meu pedido, conforme a Política de Privacidade (LGPD).</label>
+    </div>
+    <p class="msg" id="aceiteMsg">Marque a autorização para continuar.</p>
+    <br>
+    <button type="submit" class="btn btn-main" id="btnEnviar">Enviar solicitação</button>
+    <p class="note">Ao enviar, o seu pedido vai direto para o WhatsApp da Crédito Fácil.</p>
+  </section>
+</form>
+
+<section class="card done" id="done">
+  <div class="ok">✅</div>
+  <h2 style="justify-content:center">Falta só um passo</h2>
+  <p class="hint" id="dAviso">Estamos abrindo o WhatsApp com o seu pedido. Lá, é só tocar em enviar.</p>
+  <a class="btn btn-zap" id="btnZap" href="#" target="_blank" rel="noopener">Enviar pedido pelo WhatsApp</a>
+  <p class="note">Se o WhatsApp não abrir sozinho, toque no botão verde acima.</p>
+  <p style="font-size:1.3rem;font-weight:700;color:var(--brand);margin:6px 0">Total a pagar: <span id="dTotal"></span></p>
+  <div class="resumo" id="resumo"></div>
+  <br>
+  <button class="btn btn-out" onclick="location.reload()">Preencher de novo</button>
+</section>
+</main>
+
+<div class="barra" id="barra"><div class="wrap">
+  <div><small>Você pede</small><strong id="bValor"></strong></div>
+  <div class="lado"><small>Total a pagar · <span id="bTaxa"></span></small><strong id="bTotal"></strong></div>
+</div></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const so = v => v.replace(/\D/g,'');
+
+// Simulação de crédito
+const brl = n => n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const num = v => parseFloat(String(v).replace(/\./g,'').replace(',','.')) || 0;
+const valores = [100,200,300,500,1000];
+$('chips').innerHTML = valores.map(v => `<button type="button" class="chip" data-v="${v}">${brl(v).replace(',00','')}</button>`).join('');
+// Planos: o dono define a porcentagem de cada um
+const PLANOS_PADRAO = [
+  {id:'quinzenal', nome:'Quinzenal', dias:15, taxa:40},
+  {id:'mensal', nome:'Mensal', dias:30, taxa:60}
+];
+let planos = PLANOS_PADRAO.map(p => ({...p}));
+try { const g = JSON.parse(localStorage.getItem('planos')); if (Array.isArray(g) && g.length) planos = g; } catch(_) {}
+let planoAtual = planos[0];
+const pct = t => t.toLocaleString('pt-BR') + '%';
+function vence(dias){ const d = new Date(); d.setDate(d.getDate() + dias); return d.toLocaleDateString('pt-BR'); }
+function simular(){
+  const v = num($('valor').value), t = planoAtual.taxa;
+  const j = v * t / 100;
+  $('planos').innerHTML = planos.map(p => `<button type="button" class="plano${p === planoAtual ? ' on' : ''}" data-id="${p.id}"><b>${p.nome} · ${pct(p.taxa)}</b><small>Paga em ${p.dias} dias</small><span>${brl(v * (1 + p.taxa / 100))}</span></button>`).join('');
+  $('oValor').textContent = brl(v); $('oPlano').textContent = `${planoAtual.nome} (${planoAtual.dias} dias)`;
+  $('oTaxa').textContent = pct(t); $('oJuros').textContent = brl(j); $('oVence').textContent = vence(planoAtual.dias);
+  $('oTotal').textContent = brl(v + j);
+  $('bValor').textContent = brl(v); $('bTaxa').textContent = `${planoAtual.nome} ${pct(t)}`; $('bTotal').textContent = brl(v + j);
+  $('btnEnviar').textContent = 'Enviar solicitação · total ' + brl(v + j);
+  $('rValor').textContent = brl(v); $('rPlano').textContent = planoAtual.nome.toLowerCase();
+  $('rTotal').textContent = brl(v + j); $('rVence').textContent = vence(planoAtual.dias);
+  document.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', +c.dataset.v === v));
+  return {v, t, j, total: v + j, plano: planoAtual};
+}
+$('chips').addEventListener('click', e => { const c = e.target.closest('.chip'); if (!c) return; $('valor').value = c.dataset.v; simular(); });
+$('valor').addEventListener('input', e => { e.target.value = so(e.target.value).slice(0,7); simular(); });
+$('planos').addEventListener('click', e => { const b = e.target.closest('.plano'); if (!b) return; planoAtual = planos.find(p => p.id === b.dataset.id); simular(); });
+simular();
+
+// Menu de 3 pontinhos e área do dono
+const SENHA_DEMO = '1234';
+const abrir = id => { $(id).hidden = false; }, fechar = id => { $(id).hidden = true; };
+$('btnMenu').addEventListener('click', e => {
+  e.stopPropagation(); const aberto = $('menuLista').hidden;
+  $('menuLista').hidden = !aberto; $('btnMenu').setAttribute('aria-expanded', aberto);
+});
+document.addEventListener('click', e => { if (!e.target.closest('.menu')) { $('menuLista').hidden = true; $('btnMenu').setAttribute('aria-expanded', false); } });
+document.querySelectorAll('[data-fechar]').forEach(b => b.addEventListener('click', () => b.closest('.fundo').hidden = true));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { fechar('modalPin'); fechar('modalDono'); } });
+let rascunho = [];
+let zapDono = '';
+try { zapDono = localStorage.getItem('zapDono') || ''; } catch(_) {}
+const fone = v => { let d = so(v).slice(0,11); return d.length > 10 ? d.replace(/(\d{2})(\d{5})(\d{0,4})/,'($1) $2-$3') : d.replace(/(\d{2})(\d{0,4})(\d{0,4})/,'($1) $2-$3').replace(/-$/,''); };
+$('abrirDono').addEventListener('click', () => {
+  $('menuLista').hidden = true; $('pin').value = ''; $('pinMsg').style.display = 'none';
+  abrir('modalPin'); $('pin').focus();
+});
+function entrar(){
+  if ($('pin').value !== SENHA_DEMO) { $('pinMsg').style.display = 'block'; return; }
+  fechar('modalPin'); rascunho = planos.map(p => ({...p})); $('zapDono').value = fone(zapDono); desenharPlanos(); abrir('modalDono');
+}
+$('entrar').addEventListener('click', entrar);
+$('pin').addEventListener('keydown', e => { if (e.key === 'Enter') entrar(); });
+const esc = v => String(v).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+function desenharPlanos(){
+  $('donoMsg').style.display = 'none';
+  $('listaPlanos').innerHTML = rascunho.map((p, i) => `<div class="linha-plano" data-i="${i}">
+    <div><label>Nome do plano</label><input data-k="nome" type="text" value="${esc(p.nome)}"></div>
+    <div><label>Prazo (dias)</label><input data-k="dias" type="text" inputmode="numeric" value="${esc(p.dias)}"></div>
+    <div><label>Porcentagem (%)</label><input data-k="taxa" type="text" inputmode="decimal" value="${esc(String(p.taxa).replace('.', ','))}"></div>
+    <button type="button" class="rm" title="Remover plano" aria-label="Remover plano"${rascunho.length < 2 ? ' disabled' : ''}>✕</button>
+  </div>`).join('');
+}
+$('listaPlanos').addEventListener('input', e => {
+  const l = e.target.closest('.linha-plano'), k = e.target.dataset.k; if (!l || !k) return;
+  rascunho[+l.dataset.i][k] = e.target.value;
+});
+$('listaPlanos').addEventListener('click', e => {
+  if (!e.target.closest('.rm') || rascunho.length < 2) return;
+  rascunho.splice(+e.target.closest('.linha-plano').dataset.i, 1); desenharPlanos();
+});
+$('addPlano').addEventListener('click', () => { rascunho.push({id:'p' + Date.now(), nome:'', dias:'', taxa:''}); desenharPlanos(); });
+$('padrao').addEventListener('click', () => { rascunho = PLANOS_PADRAO.map(p => ({...p})); desenharPlanos(); });
+$('salvarPlanos').addEventListener('click', () => {
+  const novos = rascunho.map(p => ({id:p.id, nome:String(p.nome).trim(), dias:parseInt(so(String(p.dias))) || 0, taxa:num(p.taxa)}));
+  if (novos.some(p => !p.nome || p.dias < 1 || p.taxa <= 0)) { $('donoMsg').textContent = 'Preencha nome, dias e porcentagem de todos os planos.'; $('donoMsg').style.display = 'block'; return; }
+  const z = so($('zapDono').value);
+  if (z && z.length < 10) { $('donoMsg').textContent = 'O WhatsApp do dono está incompleto.'; $('donoMsg').style.display = 'block'; return; }
+  zapDono = z;
+  try { localStorage.setItem('zapDono', zapDono); } catch(_) {}
+  planos = novos;
+  try { localStorage.setItem('planos', JSON.stringify(planos)); } catch(_) {}
+  planoAtual = planos.find(p => p.id === planoAtual.id) || planos[0];
+  simular(); fechar('modalDono');
+});
+
+// Máscaras
+$('cpf').addEventListener('input', e => {
+  let v = so(e.target.value).slice(0,11);
+  v = v.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2');
+  e.target.value = v;
+});
+['tel','telMae','telPai','zapDono'].forEach(id => $(id).addEventListener('input', e => {
+  let v = so(e.target.value).slice(0,11);
+  v = v.length > 10 ? v.replace(/(\d{2})(\d{5})(\d{0,4})/,'($1) $2-$3')
+    : v.replace(/(\d{2})(\d{0,4})(\d{0,4})/,'($1) $2-$3');
+  e.target.value = v.replace(/-$/,'').replace(/\(\) ?/,'');
+}));
+$('cep').addEventListener('input', async e => {
+  let v = so(e.target.value).slice(0,8);
+  e.target.value = v.replace(/(\d{5})(\d)/,'$1-$2');
+  if (v.length === 8) {
+    try {
+      const r = await fetch(`https://viacep.com.br/ws/${v}/json/`);
+      const d = await r.json();
+      if (!d.erro) {
+        $('rua').value = d.logradouro || ''; $('bairro').value = d.bairro || '';
+        $('cidade').value = d.localidade || ''; $('uf').value = d.uf || '';
+        $('num').focus();
+      }
+    } catch(_) {}
+  }
+});
+
+// Vídeo de confirmação
+const rot = () => { $('rNome').textContent = $('nome').value.trim() || '[seu nome completo]'; $('rCpf').textContent = $('cpf').value || '[seu CPF]'; };
+$('nome').addEventListener('input', rot); $('cpf').addEventListener('input', rot);
+$('video').addEventListener('change', () => {
+  const f = $('video').files[0]; if (!f) return;
+  const mb = f.size / 1048576;
+  if (mb > 100) { $('video').value = ''; $('vInfo').textContent = 'Vídeo grande demais (' + mb.toFixed(0) + ' MB). Grave um mais curto.'; return; }
+  $('vdrop').classList.add('has'); $('vdrop').classList.remove('invalid'); $('videoMsg').style.display = 'none';
+  $('vdrop').querySelector('strong').textContent = 'Trocar vídeo';
+  $('vInfo').textContent = f.name + ' · ' + mb.toFixed(1) + ' MB';
+  $('vPrev').src = URL.createObjectURL(f); $('vPrev').style.display = 'block';
+});
+
+// Localização
+let loc = null;
+$('btnLoc').addEventListener('click', () => {
+  const box = $('locBox'); box.style.display = 'block';
+  if (!navigator.geolocation) { box.textContent = 'Seu navegador não permite localização.'; return; }
+  box.textContent = 'Buscando localização...';
+  navigator.geolocation.getCurrentPosition(p => {
+    loc = {lat:p.coords.latitude.toFixed(6), lng:p.coords.longitude.toFixed(6)};
+    box.innerHTML = `✔ Localização registrada (${loc.lat}, ${loc.lng}) · <a target="_blank" rel="noopener" href="https://www.google.com/maps?q=${loc.lat},${loc.lng}">ver no mapa</a>`;
+  }, () => { box.textContent = 'Não foi possível pegar a localização. Verifique se você permitiu o acesso.'; },
+  {enableHighAccuracy:true, timeout:15000});
+});
+
+// Fotos com prévia
+document.querySelectorAll('.drop input').forEach(inp => {
+  inp.addEventListener('change', () => {
+    const drop = inp.parentElement, f = inp.files[0];
+    if (!f) return;
+    drop.classList.add('has'); drop.classList.remove('invalid');
+    drop.querySelectorAll('img,.ico').forEach(n => n.remove());
+    if (f.type.startsWith('image/')) {
+      const img = document.createElement('img');
+      img.src = URL.createObjectURL(f); drop.insertBefore(img, drop.querySelector('strong'));
+    } else {
+      const s = document.createElement('span'); s.className='ico'; s.textContent='📄';
+      drop.insertBefore(s, drop.querySelector('strong'));
+    }
+    drop.querySelector('small').textContent = f.name;
+  });
+});
+
+// Envio
+$('form').addEventListener('submit', e => {
+  e.preventDefault();
+  let ok = true;
+  const minLen = {cpf:14, tel:14, cep:9};
+  ['telMae','telPai'].forEach(id => { const i = $(id), bad = i.value && i.value.length < 14; i.closest('.field').classList.toggle('invalid', bad); if (bad) ok = false; });
+  document.querySelectorAll('input[required]').forEach(i => {
+    const f = i.closest('.field');
+    const bad = !i.value.trim() || (minLen[i.id] && i.value.length < minLen[i.id]);
+    f.classList.toggle('invalid', bad); if (bad) ok = false;
+  });
+  let faltaFoto = false;
+  document.querySelectorAll('.drop[data-req]').forEach(d => {
+    const vazio = !d.querySelector('input').files.length;
+    d.classList.toggle('invalid', vazio); if (vazio) faltaFoto = true;
+  });
+  $('fotosMsg').style.display = faltaFoto ? 'block' : 'none';
+  if (faltaFoto) ok = false;
+  const semVideo = !$('video').files.length;
+  $('vdrop').classList.toggle('invalid', semVideo); $('videoMsg').style.display = semVideo ? 'block' : 'none';
+  if (semVideo) ok = false;
+  $('aceiteMsg').style.display = $('aceite').checked ? 'none' : 'block';
+  if (!$('aceite').checked) ok = false;
+  if (!ok) { document.querySelector('.invalid, .msg[style*="block"]')?.scrollIntoView({behavior:'smooth',block:'center'}); return; }
+
+  const fotos = [...document.querySelectorAll('.drop input')].filter(i => i.files.length).length;
+  const sim = simular();
+  $('dTotal').textContent = brl(sim.total);
+  const linhas = [
+    ['Valor pedido', brl(sim.v)], ['Plano', `${sim.plano.nome} · ${pct(sim.t)}`], ['Vencimento', vence(sim.plano.dias)], ['Total a pagar', brl(sim.total)],
+    ['Nome', $('nome').value], ['CPF', $('cpf').value], ['Nascimento', $('nasc').value ? $('nasc').value.split('-').reverse().join('/') : '·'],
+    ['Telefone', $('tel').value], ['E-mail', $('email').value || '·'],
+    ['Mãe', $('mae').value], ['Telefone da mãe', $('telMae').value || '·'],
+    ['Pai', $('pai').value || '·'], ['Telefone do pai', $('telPai').value || '·'],
+    ['Endereço', `${$('rua').value}, ${$('num').value}${$('comp').value ? ' (' + $('comp').value + ')' : ''} · ${$('bairro').value} · ${$('cidade').value}/${$('uf').value} · CEP ${$('cep').value}`],
+    ['Localização', loc ? `https://www.google.com/maps?q=${loc.lat},${loc.lng}` : 'não enviada'], ['Fotos', `${fotos} arquivo(s)`], ['Vídeo', $('video').files.length ? 'enviado' : 'não enviado']
+  ];
+  $('resumo').innerHTML = linhas.map(([k,v]) => `<div><span>${k}</span><span>${v.replace(/</g,'&lt;')}</span></div>`).join('');
+  const texto = '*Novo pedido de crédito · Crédito Fácil*\n\n' + linhas.map(([k,v]) => `*${k}:* ${v}`).join('\n')
+    + '\n\n(As fotos e o vídeo eu mando em seguida aqui na conversa.)';
+  const destino = zapDono ? '55' + zapDono : '';
+  const url = 'https://wa.me/' + destino + '?text=' + encodeURIComponent(texto);
+  $('btnZap').href = url;
+  if (!destino) $('dAviso').textContent = 'O dono ainda não cadastrou o número de WhatsApp (menu ⋮ › Área do dono). Por enquanto o WhatsApp abre para você escolher o contato.';
+  $('form').style.display = 'none'; $('barra').style.display = 'none'; $('done').style.display = 'block';
+  window.scrollTo({top:0,behavior:'smooth'});
+  setTimeout(() => { try { window.location.href = url; } catch(_) {} }, 1500);
+});
+</script>
+</body>
+</html>
