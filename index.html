@@ -307,7 +307,6 @@
       <div><span>Valor na tabela FIPE</span><span id="fValor"></span></div>
       <div><span>Código FIPE</span><span id="fCodigo"></span></div>
       <div><span>Referência</span><span id="fMes"></span></div>
-      <div><span>Desconto (<span id="fPct"></span>)</span><span id="fDesc"></span></div>
       <div class="tot"><span>Nossa oferta</span><span id="fOferta"></span></div>
     </div>
   </section>
@@ -785,7 +784,7 @@ $('cAno').addEventListener('change', async () => {
     const valor = num(String(d.Valor).replace(/[^\d,]/g, ''));
     fipe = {valor, marca:d.Marca, modelo:d.Modelo, ano: d.AnoModelo === 32000 ? 'Zero km' : String(d.AnoModelo), combustivel:d.Combustivel, codigo:d.CodigoFipe, mes:d.MesReferencia, oferta: Math.round(valor * (100 - PCT_COMPRA)) / 100};
     $('fValor').textContent = brl(fipe.valor); $('fCodigo').textContent = fipe.codigo; $('fMes').textContent = fipe.mes;
-    $('fPct').textContent = pct(PCT_COMPRA) + ' abaixo da FIPE'; $('fOferta').textContent = brl(fipe.oferta); $('fDesc').textContent = '- ' + brl(fipe.valor - fipe.oferta);
+    $('fOferta').textContent = brl(fipe.oferta);
     $('fipeOut').style.display = 'block'; $('fipeMsg').style.display = 'none';
   } catch (_) { falhaFipe(); }
 });
@@ -817,7 +816,7 @@ $('formCompra').addEventListener('submit', e => {
   const n = [...$('formCompra').querySelectorAll('.drop input')].filter(i => i.files.length).length;
   const linhas = [
     ['Tipo', cTipo === 'motos' ? 'Moto' : 'Carro'], ['Veículo', `${fipe.marca} ${fipe.modelo}`], ['Ano', `${fipe.ano} · ${fipe.combustivel}`],
-    ['Valor FIPE', brl(fipe.valor)], ['Código FIPE', fipe.codigo], ['Referência FIPE', fipe.mes], [`Desconto (${pct(PCT_COMPRA)} abaixo da FIPE)`, '- ' + brl(fipe.valor - fipe.oferta)], ['Nossa oferta', brl(fipe.oferta)],
+    ['Valor FIPE', brl(fipe.valor)], ['Código FIPE', fipe.codigo], ['Referência FIPE', fipe.mes], ['Nossa oferta', brl(fipe.oferta)],
     ['Placa', $('cPlaca').value.toUpperCase()], ['Quilometragem', $('cKm').value + ' km'], ['Cor', $('cCor').value],
     ['Conservação', $('cEstado').value], ['Débitos, multas ou financiamento', $('cDebitos').value], ['Está no nome do vendedor', $('cDono').value],
     ['Observações', $('cObs').value || '·'],
