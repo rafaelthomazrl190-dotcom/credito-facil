@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Crédito Fácil · Solicitação de crédito</title>
+<title>Solicitação de crédito</title>
 <meta name="claude:search" content="Formulário de solicitação de crédito em português. A pessoa simula o valor e escolhe o plano quinzenal ou mensal, preenche dados pessoais, endereço com CEP, localização e envia fotos de documento, selfie e da casa, e grava um vídeo lendo o pedido. No fim, o pedido vai para o WhatsApp do dono com todas as respostas. Um menu de três pontinhos no topo abre a área do dono, onde ele muda os planos e as porcentagens. Uma barra fixa no rodapé mostra o valor pedido e o total a pagar. Layout simples em cartões verdes e brancos, pensado para celular.">
 
 <style>
   :root{
     --bg:#f4f6f8; --card:#fff; --text:#1d2433; --muted:#6b7385;
-    --line:#dfe3ea; --brand:#0f6b4f; --brand-2:#0c5640; --soft:#e8f4ef; --err:#c0392b;
+    --line:#dfe3ea; --brand:#0f6b4f; --brand-2:color-mix(in srgb,var(--brand) 80%,#000); --soft:color-mix(in srgb,var(--brand) 10%,#fff); --err:#c0392b;
   }
   *{box-sizing:border-box}
   body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.45}
@@ -60,7 +60,7 @@
   .chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
   .sim-out{margin-top:14px;border-radius:12px;background:var(--soft);padding:14px 16px}
   .sim-out div{display:flex;justify-content:space-between;padding:4px 0;font-size:.95rem}
-  .sim-out .tot{border-top:1px solid #cfe5da;margin-top:6px;padding-top:10px;font-size:1.15rem;font-weight:700;color:var(--brand)}
+  .sim-out .tot{border-top:1px solid color-mix(in srgb,var(--brand) 25%,#fff);margin-top:6px;padding-top:10px;font-size:1.15rem;font-weight:700;color:var(--brand)}
   .tag{font-size:.75rem;font-weight:600;color:var(--brand);background:var(--soft);border-radius:6px;padding:2px 6px;margin-left:6px}
   .barra{position:sticky;bottom:0;z-index:5;background:var(--brand);color:#fff;box-shadow:0 -4px 16px rgba(0,0,0,.12)}
   .barra .wrap{max-width:720px;margin:0 auto;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px}
@@ -100,15 +100,25 @@
   .linha-plano label{font-size:.78rem;font-weight:600;margin-bottom:3px}
   .linha-plano .rm{background:transparent;border:1px solid var(--line);border-radius:9px;width:44px;height:44px;cursor:pointer;color:var(--err);font-size:1.1rem}
   @media (max-width:560px){.linha-plano{grid-template-columns:1fr 1fr}.linha-plano > div:first-child{grid-column:1/-1}}
+  .logo{max-height:48px;max-width:180px;display:block;margin-bottom:6px}
   .btn-zap{background:#25d366;color:#fff;text-decoration:none;width:100%;justify-content:center;padding:15px;margin-top:8px}
   .btn-zap:hover{background:#1ebe5a}
+  .passo{text-align:left;border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}
+  .passo > b{display:block}
+  .arq-lista{display:grid;gap:8px;margin-top:8px}
+  .arq-lista .btn{width:100%;justify-content:flex-start}
+  .resumo span{min-width:0;overflow-wrap:anywhere}
+  .resumo span:last-child{text-align:right}
+  main,.card{min-width:0;max-width:100%}
+  .passo small{display:block;color:var(--muted);margin:4px 0 4px}
   @media (max-width:560px){.grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <header><div class="wrap topo">
   <div>
-    <h1>Crédito Fácil</h1>
+    <img class="logo" id="logo" alt="" hidden>
+    <h1 data-nome>Crédito Fácil</h1>
     <p>Simule o valor e envie seus dados. Leva uns 3 minutos.</p>
   </div>
   <div class="menu">
@@ -239,16 +249,26 @@
     <p class="msg" id="aceiteMsg">Marque a autorização para continuar.</p>
     <br>
     <button type="submit" class="btn btn-main" id="btnEnviar">Enviar solicitação</button>
-    <p class="note">Ao enviar, o seu pedido vai direto para o WhatsApp da Crédito Fácil.</p>
+    <p class="note">Ao enviar, o seu pedido vai direto para o WhatsApp da <span data-nome></span>.</p>
   </section>
 </form>
 
 <section class="card done" id="done">
   <div class="ok">✅</div>
-  <h2 style="justify-content:center">Falta só um passo</h2>
-  <p class="hint" id="dAviso">Estamos abrindo o WhatsApp com o seu pedido. Lá, é só tocar em enviar.</p>
-  <a class="btn btn-zap" id="btnZap" href="#" target="_blank" rel="noopener">Enviar pedido pelo WhatsApp</a>
-  <p class="note">Se o WhatsApp não abrir sozinho, toque no botão verde acima.</p>
+  <h2 style="justify-content:center">Faltam 2 passos rápidos</h2>
+  <p class="hint" id="dAviso">Envie o pedido e depois as fotos e o vídeo para o WhatsApp da <span data-nome></span>.</p>
+  <div class="passo">
+    <b>Passo 1 · Enviar o pedido</b>
+    <small>Abre a conversa com a mensagem pronta. Toque em enviar e volte para esta página.</small>
+    <a class="btn btn-zap" id="btnZap" href="#" target="_blank" rel="noopener">1 · Enviar pedido pelo WhatsApp</a>
+  </div>
+  <div class="passo">
+    <b>Passo 2 · Enviar fotos e vídeo</b>
+    <small id="arqAviso">Toque no botão, escolha <b>WhatsApp</b> e depois a conversa da <b data-nome></b>.</small>
+    <button type="button" class="btn btn-zap" id="btnArq">2 · Enviar fotos e vídeo</button>
+    <p class="note" id="arqStatus"></p>
+    <div id="arqLista" class="arq-lista"></div>
+  </div>
   <p style="font-size:1.3rem;font-weight:700;color:var(--brand);margin:6px 0">Total a pagar: <span id="dTotal"></span></p>
   <div class="resumo" id="resumo"></div>
   <br>
@@ -261,22 +281,32 @@
   <div class="lado"><small>Total a pagar · <span id="bTaxa"></span></small><strong id="bTotal"></strong></div>
 </div></div>
 
+<script src="config.js"></script>
 <script>
 const $ = id => document.getElementById(id);
-const so = v => v.replace(/\D/g,'');
+const so = v => String(v).replace(/\D/g,'');
+
+// Configuração do cliente (arquivo config.js). Valores padrão se faltar algo.
+const C = Object.assign({
+  id: 'credito', nome: 'Crédito', whatsapp: '', cor: '#0f6b4f', logo: '', senhaDono: '1234',
+  valores: [100,200,300,500,1000],
+  planos: [{nome:'Quinzenal', dias:15, taxa:40}, {nome:'Mensal', dias:30, taxa:60}]
+}, window.CONFIG || {});
+const chave = k => C.id + ':' + k; // dados salvos separados por cliente
+document.documentElement.style.setProperty('--brand', C.cor);
+document.title = C.nome + ' · Solicitação de crédito';
+document.querySelectorAll('[data-nome]').forEach(e => e.textContent = C.nome);
+if (C.logo) { $('logo').src = C.logo; $('logo').alt = C.nome; $('logo').hidden = false; }
 
 // Simulação de crédito
 const brl = n => n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const num = v => parseFloat(String(v).replace(/\./g,'').replace(',','.')) || 0;
-const valores = [100,200,300,500,1000];
+const valores = C.valores;
 $('chips').innerHTML = valores.map(v => `<button type="button" class="chip" data-v="${v}">${brl(v).replace(',00','')}</button>`).join('');
 // Planos: o dono define a porcentagem de cada um
-const PLANOS_PADRAO = [
-  {id:'quinzenal', nome:'Quinzenal', dias:15, taxa:40},
-  {id:'mensal', nome:'Mensal', dias:30, taxa:60}
-];
+const PLANOS_PADRAO = C.planos.map((p, i) => ({id: p.id || 'plano' + i, nome: p.nome, dias: p.dias, taxa: p.taxa}));
 let planos = PLANOS_PADRAO.map(p => ({...p}));
-try { const g = JSON.parse(localStorage.getItem('planos')); if (Array.isArray(g) && g.length) planos = g; } catch(_) {}
+try { const g = JSON.parse(localStorage.getItem(chave('planos'))); if (Array.isArray(g) && g.length) planos = g; } catch(_) {}
 let planoAtual = planos[0];
 const pct = t => t.toLocaleString('pt-BR') + '%';
 function vence(dias){ const d = new Date(); d.setDate(d.getDate() + dias); return d.toLocaleDateString('pt-BR'); }
@@ -300,7 +330,7 @@ $('planos').addEventListener('click', e => { const b = e.target.closest('.plano'
 simular();
 
 // Menu de 3 pontinhos e área do dono
-const SENHA_DEMO = '1234';
+const SENHA_DEMO = String(C.senhaDono);
 const abrir = id => { $(id).hidden = false; }, fechar = id => { $(id).hidden = true; };
 $('btnMenu').addEventListener('click', e => {
   e.stopPropagation(); const aberto = $('menuLista').hidden;
@@ -310,8 +340,10 @@ document.addEventListener('click', e => { if (!e.target.closest('.menu')) { $('m
 document.querySelectorAll('[data-fechar]').forEach(b => b.addEventListener('click', () => b.closest('.fundo').hidden = true));
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { fechar('modalPin'); fechar('modalDono'); } });
 let rascunho = [];
-let zapDono = '';
-try { zapDono = localStorage.getItem('zapDono') || ''; } catch(_) {}
+// Número fixo do dono vem do config.js e vale para todos os clientes
+const ZAP_PADRAO = so(C.whatsapp);
+let zapDono = ZAP_PADRAO;
+try { zapDono = localStorage.getItem(chave('zapDono')) || ZAP_PADRAO; } catch(_) {}
 const fone = v => { let d = so(v).slice(0,11); return d.length > 10 ? d.replace(/(\d{2})(\d{5})(\d{0,4})/,'($1) $2-$3') : d.replace(/(\d{2})(\d{0,4})(\d{0,4})/,'($1) $2-$3').replace(/-$/,''); };
 $('abrirDono').addEventListener('click', () => {
   $('menuLista').hidden = true; $('pin').value = ''; $('pinMsg').style.display = 'none';
@@ -349,9 +381,9 @@ $('salvarPlanos').addEventListener('click', () => {
   const z = so($('zapDono').value);
   if (z && z.length < 10) { $('donoMsg').textContent = 'O WhatsApp do dono está incompleto.'; $('donoMsg').style.display = 'block'; return; }
   zapDono = z;
-  try { localStorage.setItem('zapDono', zapDono); } catch(_) {}
+  try { localStorage.setItem(chave('zapDono'), zapDono); } catch(_) {}
   planos = novos;
-  try { localStorage.setItem('planos', JSON.stringify(planos)); } catch(_) {}
+  try { localStorage.setItem(chave('planos'), JSON.stringify(planos)); } catch(_) {}
   planoAtual = planos.find(p => p.id === planoAtual.id) || planos[0];
   simular(); fechar('modalDono');
 });
@@ -466,15 +498,57 @@ $('form').addEventListener('submit', e => {
     ['Localização', loc ? `https://www.google.com/maps?q=${loc.lat},${loc.lng}` : 'não enviada'], ['Fotos', `${fotos} arquivo(s)`], ['Vídeo', $('video').files.length ? 'enviado' : 'não enviado']
   ];
   $('resumo').innerHTML = linhas.map(([k,v]) => `<div><span>${k}</span><span>${v.replace(/</g,'&lt;')}</span></div>`).join('');
-  const texto = '*Novo pedido de crédito · Crédito Fácil*\n\n' + linhas.map(([k,v]) => `*${k}:* ${v}`).join('\n')
-    + '\n\n(As fotos e o vídeo eu mando em seguida aqui na conversa.)';
+  const texto = `*Novo pedido de crédito · ${C.nome}*\n\n` + linhas.map(([k,v]) => `*${k}:* ${v}`).join('\n')
+    + '\n\n(As fotos e o vídeo vão na mensagem seguinte.)';
   const destino = zapDono ? '55' + zapDono : '';
   const url = 'https://wa.me/' + destino + '?text=' + encodeURIComponent(texto);
   $('btnZap').href = url;
   if (!destino) $('dAviso').textContent = 'O dono ainda não cadastrou o número de WhatsApp (menu ⋮ › Área do dono). Por enquanto o WhatsApp abre para você escolher o contato.';
   $('form').style.display = 'none'; $('barra').style.display = 'none'; $('done').style.display = 'block';
   window.scrollTo({top:0,behavior:'smooth'});
-  setTimeout(() => { try { window.location.href = url; } catch(_) {} }, 1500);
+});
+
+// Passo 2: fotos e vídeo pelo compartilhamento do celular
+const semAcento = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
+const EXT = {'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/heic':'heic','image/heif':'heif','video/mp4':'mp4','video/quicktime':'mov','video/webm':'webm','application/pdf':'pdf'};
+function arquivosDoPedido(){
+  const nome = semAcento($('nome').value.trim().split(' ')[0] || 'cliente');
+  return [...document.querySelectorAll('.drop input'), $('video')].filter(i => i.files.length).map(i => {
+    const f = i.files[0];
+    const ext = EXT[f.type] || (f.name.split('.').pop() || 'bin').toLowerCase();
+    const rotulo = i.id === 'video' ? 'Video' : i.closest('label').querySelector('strong').textContent;
+    return {rotulo, file: new File([f], `${nome}-${semAcento(rotulo)}.${ext}`, {type: f.type || 'application/octet-stream'})};
+  });
+}
+const pode = files => { try { return !!(navigator.canShare && navigator.canShare({files})); } catch(_) { return false; } };
+async function compartilhar(files){
+  try { await navigator.share({files}); return 'ok'; }
+  catch (e) { return e.name === 'AbortError' ? 'cancelado' : 'erro: ' + e.name + (e.message ? ' · ' + e.message : ''); }
+}
+// Se não der para mandar tudo junto, mostra um botão por arquivo
+function umPorUm(lista, motivo){
+  $('arqStatus').textContent = 'Envie um arquivo de cada vez: toque em cada botão, escolha WhatsApp e a conversa da ' + C.nome + '.' + (motivo ? ' (' + motivo + ')' : '');
+  $('arqLista').innerHTML = lista.map((a, i) => `<button type="button" class="btn btn-out arq" data-i="${i}">${pode([a.file]) ? '📤' : '📎'} ${a.rotulo.replace(/</g,'&lt;')}</button>`).join('');
+  $('arqLista').onclick = async e => {
+    const b = e.target.closest('.arq'); if (!b) return;
+    const a = lista[+b.dataset.i];
+    if (!pode([a.file])) { b.textContent = '📎 ' + a.rotulo + ': mande pelo clipe no WhatsApp'; return; }
+    const r = await compartilhar([a.file]);
+    if (r === 'ok') { b.textContent = '✔ ' + a.rotulo + ' enviado'; b.disabled = true; }
+    else if (r !== 'cancelado') b.textContent = '📎 ' + a.rotulo + ': mande pelo clipe no WhatsApp';
+  };
+}
+$('btnArq').addEventListener('click', async () => {
+  const lista = arquivosDoPedido(), files = lista.map(a => a.file);
+  $('arqLista').innerHTML = '';
+  if (!navigator.share) {
+    $('arqStatus').textContent = 'Este aparelho não envia arquivos por aqui. Abra a conversa da ' + C.nome + ' no WhatsApp e mande as fotos e o vídeo pelo clipe (📎).';
+    return;
+  }
+  if (!pode(files)) return umPorUm(lista, 'o aparelho não aceita todos juntos');
+  const r = await compartilhar(files);
+  if (r === 'ok') $('arqStatus').textContent = '✔ Pronto! Se você escolheu a conversa da ' + C.nome + ', as fotos e o vídeo foram enviados.';
+  else if (r !== 'cancelado') umPorUm(lista, r);
 });
 </script>
 </body>
