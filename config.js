@@ -2,7 +2,7 @@
 window.CONFIG = {
   id: 'credito-facil',          // nome curto, sem espaço nem acento (separa os dados salvos de cada cliente)
   nome: 'Crédito Fácil',        // nome que aparece no site e na mensagem do WhatsApp
-  whatsapp: '',                 // WhatsApp do dono com DDD, ex.: '92999990000'
+  whatsapp: '92993948866',      // WhatsApp do dono com DDD, ex.: '92999990000'
   cor: '#0f6b4f',               // cor principal do site
   logo: '',                     // arquivo do logo nesta pasta, ex.: 'logo.png' (vazio = só o nome)
   senhaDono: '1234',            // senha da área do dono (menu de 3 pontinhos)
