@@ -123,7 +123,7 @@
   .passo > b{display:block}
   .prog{height:10px;border-radius:99px;background:var(--soft);overflow:hidden;margin:10px 0 4px}
   .prog i{display:block;height:100%;width:0;background:var(--brand);transition:width .2s}
-  .passo[hidden]{display:none}
+  .passo[hidden],.drop[hidden]{display:none}
   .arq-lista{display:grid;gap:8px;margin-top:8px}
   .arq-lista .btn{width:100%;justify-content:flex-start}
   .resumo span{min-width:0;overflow-wrap:anywhere}
@@ -337,16 +337,24 @@
 
   <section class="card">
     <h2><span class="n">4</span>Fotos do veículo</h2>
-    <p class="hint">Fotos de dia, com o veículo inteiro aparecendo.</p>
+    <p class="hint"><span id="cFotoDica">Fotos de dia, com o carro inteiro aparecendo.</span></p>
     <div class="uploads">
-      <label class="drop" data-req="1"><input type="file" accept="image/*" capture="environment"><span class="ico">🚘</span><strong>Frente</strong><small>Com a placa</small></label>
-      <label class="drop" data-req="1"><input type="file" accept="image/*" capture="environment"><span class="ico">🚘</span><strong>Traseira</strong><small>Com a placa</small></label>
-      <label class="drop" data-req="1"><input type="file" accept="image/*" capture="environment"><span class="ico">↔️</span><strong>Lateral esquerda</strong><small>O lado inteiro</small></label>
-      <label class="drop" data-req="1"><input type="file" accept="image/*" capture="environment"><span class="ico">↔️</span><strong>Lateral direita</strong><small>O lado inteiro</small></label>
-      <label class="drop" data-req="1"><input type="file" accept="image/*" capture="environment"><span class="ico">🎛️</span><strong>Painel</strong><small>Ligado, com a quilometragem</small></label>
-      <label class="drop" data-req="1"><input type="file" accept="image/*,application/pdf" capture="environment"><span class="ico">📄</span><strong>Documento do veículo</strong><small>CRLV</small></label>
-      <label class="drop"><input type="file" accept="image/*" capture="environment"><span class="ico">💺</span><strong>Interior</strong><small>Opcional · bancos e volante</small></label>
-      <label class="drop"><input type="file" accept="video/*" capture="environment"><span class="ico">🎥</span><strong>Vídeo do veículo</strong><small>Opcional · ligado, até 50 MB</small></label>
+      <label data-v="carros" class="drop" data-req="1"><input type="file" accept="image/*" capture="environment"><span class="ico">🚘</span><strong>Frente</strong><small>Com a placa</small></label>
+      <label data-v="carros" class="drop" data-req="1"><input type="file" accept="image/*" capture="environment"><span class="ico">🚘</span><strong>Traseira</strong><small>Com a placa</small></label>
+      <label data-v="carros" class="drop" data-req="1"><input type="file" accept="image/*" capture="environment"><span class="ico">↔️</span><strong>Lateral esquerda</strong><small>O lado inteiro</small></label>
+      <label data-v="carros" class="drop" data-req="1"><input type="file" accept="image/*" capture="environment"><span class="ico">↔️</span><strong>Lateral direita</strong><small>O lado inteiro</small></label>
+      <label data-v="carros" class="drop" data-req="1"><input type="file" accept="image/*" capture="environment"><span class="ico">🎛️</span><strong>Painel</strong><small>Ligado, com a quilometragem</small></label>
+      <label data-v="carros" class="drop" data-req="1"><input type="file" accept="image/*,application/pdf" capture="environment"><span class="ico">📄</span><strong>Documento do veículo</strong><small>CRLV</small></label>
+      <label data-v="carros" class="drop"><input type="file" accept="image/*" capture="environment"><span class="ico">💺</span><strong>Interior</strong><small>Opcional · bancos e volante</small></label>
+      <label data-v="carros" class="drop"><input type="file" accept="video/*" capture="environment"><span class="ico">🎥</span><strong>Vídeo do veículo</strong><small>Opcional · ligado, até 50 MB</small></label>
+      <label data-v="motos" class="drop" data-req="1" hidden><input type="file" accept="image/*" capture="environment"><span class="ico">🏍️</span><strong>Frente</strong><small>Com o farol</small></label>
+      <label data-v="motos" class="drop" data-req="1" hidden><input type="file" accept="image/*" capture="environment"><span class="ico">🏍️</span><strong>Traseira</strong><small>Com a placa</small></label>
+      <label data-v="motos" class="drop" data-req="1" hidden><input type="file" accept="image/*" capture="environment"><span class="ico">↔️</span><strong>Lateral esquerda</strong><small>A moto inteira</small></label>
+      <label data-v="motos" class="drop" data-req="1" hidden><input type="file" accept="image/*" capture="environment"><span class="ico">↔️</span><strong>Lateral direita</strong><small>A moto inteira</small></label>
+      <label data-v="motos" class="drop" data-req="1" hidden><input type="file" accept="image/*" capture="environment"><span class="ico">🎛️</span><strong>Painel</strong><small>Ligado, com a quilometragem</small></label>
+      <label data-v="motos" class="drop" data-req="1" hidden><input type="file" accept="image/*,application/pdf" capture="environment"><span class="ico">📄</span><strong>Documento da moto</strong><small>CRLV</small></label>
+      <label data-v="motos" class="drop" hidden><input type="file" accept="image/*" capture="environment"><span class="ico">⚙️</span><strong>Motor</strong><small>Opcional · o motor de perto</small></label>
+      <label data-v="motos" class="drop" hidden><input type="file" accept="video/*" capture="environment"><span class="ico">🎥</span><strong>Vídeo da moto</strong><small>Opcional · ligada, até 50 MB</small></label>
     </div>
     <p class="msg" id="cFotosMsg" style="margin-top:10px">Envie as 6 fotos obrigatórias.</p>
   </section>
@@ -687,7 +695,7 @@ const EXT = {'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/hei
 function arquivosDoPedido(){
   const compra = tipoAtual === 'compra';
   const nome = semAcento((compra ? $('cNome') : $('nome')).value.trim().split(' ')[0] || 'cliente');
-  const entradas = compra ? [...$('formCompra').querySelectorAll('.drop input')] : [...$('form').querySelectorAll('.drop input'), $('video')];
+  const entradas = compra ? [...$('formCompra').querySelectorAll('.drop:not([hidden]) input')] : [...$('form').querySelectorAll('.drop input'), $('video')];
   return entradas.filter(i => i.files.length).map(i => {
     const f = i.files[0];
     const ext = EXT[f.type] || (f.name.split('.').pop() || 'bin').toLowerCase();
@@ -762,7 +770,7 @@ async function carregarMarcas(){
 }
 $('cTipo').addEventListener('click', e => {
   const b = e.target.closest('.chip'); if (!b || b.dataset.t === cTipo) return;
-  cTipo = b.dataset.t; $('cTipo').querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c === b)); carregarMarcas();
+  cTipo = b.dataset.t; $('cTipo').querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c === b)); fotosDoTipo(); carregarMarcas();
 });
 $('cMarca').addEventListener('change', async () => {
   limparFipe(); travar($('cAno'), 'Escolha o modelo primeiro');
@@ -788,6 +796,11 @@ $('cAno').addEventListener('change', async () => {
     $('fipeOut').style.display = 'block'; $('fipeMsg').style.display = 'none';
   } catch (_) { falhaFipe(); }
 });
+function fotosDoTipo(){
+  $('formCompra').querySelectorAll('.drop[data-v]').forEach(d => { d.hidden = d.dataset.v !== cTipo; d.classList.remove('invalid'); });
+  $('cFotoDica').textContent = cTipo === 'motos' ? 'Fotos de dia, com a moto inteira aparecendo.' : 'Fotos de dia, com o carro inteiro aparecendo.';
+  $('cFotosMsg').style.display = 'none';
+}
 $('cCpf').addEventListener('input', e => {
   let v = so(e.target.value).slice(0,11);
   e.target.value = v.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2');
@@ -803,8 +816,8 @@ $('formCompra').addEventListener('submit', e => {
     i.closest('.field').classList.toggle('invalid', bad); if (bad) ok = false;
   });
   let falta = false;
-  $('formCompra').querySelectorAll('.drop[data-req]').forEach(d => { const v = !d.querySelector('input').files.length; d.classList.toggle('invalid', v); if (v) falta = true; });
-  const grande = [...$('formCompra').querySelectorAll('.drop input')].some(i => i.files[0] && i.files[0].size > 50 * 1048576);
+  $('formCompra').querySelectorAll('.drop[data-req]:not([hidden])').forEach(d => { const v = !d.querySelector('input').files.length; d.classList.toggle('invalid', v); if (v) falta = true; });
+  const grande = [...$('formCompra').querySelectorAll('.drop:not([hidden]) input')].some(i => i.files[0] && i.files[0].size > 50 * 1048576);
   $('cFotosMsg').textContent = grande ? 'Tem arquivo maior que 50 MB. Grave um vídeo mais curto.' : 'Envie as 6 fotos obrigatórias.';
   $('cFotosMsg').style.display = (falta || grande) ? 'block' : 'none';
   if (falta || grande) ok = false;
@@ -813,7 +826,7 @@ $('formCompra').addEventListener('submit', e => {
   if (!ok) { $('formCompra').querySelector('.invalid, .msg[style*="block"]')?.scrollIntoView({behavior:'smooth', block:'center'}); return; }
 
   tipoAtual = 'compra'; tituloMsg = 'Proposta de compra de veículo';
-  const n = [...$('formCompra').querySelectorAll('.drop input')].filter(i => i.files.length).length;
+  const n = [...$('formCompra').querySelectorAll('.drop:not([hidden]) input')].filter(i => i.files.length).length;
   const linhas = [
     ['Tipo', cTipo === 'motos' ? 'Moto' : 'Carro'], ['Veículo', `${fipe.marca} ${fipe.modelo}`], ['Ano', `${fipe.ano} · ${fipe.combustivel}`],
     ['Valor FIPE', brl(fipe.valor)], ['Código FIPE', fipe.codigo], ['Referência FIPE', fipe.mes], ['Nossa oferta', brl(fipe.oferta)],
