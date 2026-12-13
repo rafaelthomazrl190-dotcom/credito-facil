@@ -18,6 +18,23 @@ const sb = () => {
   }
   return cliente;
 };
+// Login do dono, usado também pela tela de clientes e cobranças
+window.CF = {
+  sb,
+  esperar: async () => { if (!window.supabase && document.readyState === 'loading') await new Promise(r => document.addEventListener('DOMContentLoaded', r, {once: true})); },
+  async ehDono(){ try { const {data} = await sb().auth.getSession(); if (!data.session) return false; const r = await sb().rpc('is_dono'); return !!r.data; } catch (_) { return false; } },
+  async entrar(usuario, senha){
+    usuario = usuario.trim().toLowerCase();
+    const email = usuario.includes('@') ? usuario : `${usuario.replace(/[^a-z0-9._-]/g, '')}@${C.id}.example.com`;
+    try {
+      const {error} = await sb().auth.signInWithPassword({email, password: senha});
+      if (error) return /invalid/i.test(error.message) ? 'Usuário ou senha errados.' : 'Não foi possível entrar: ' + error.message;
+      if (!(await this.ehDono())) { await sb().auth.signOut(); return 'Este usuário não tem acesso de dono.'; }
+      return '';
+    } catch (e) { return e.message; }
+  },
+  sair: () => sb().auth.signOut()
+};
 async function buscarProdutos(){
   const r = await fetch(`${C.supabaseUrl}/rest/v1/produtos?select=*&ativo=eq.true&order=criado.desc`, {headers: {apikey: C.supabaseChave}});
   if (!r.ok) throw new Error('Erro ' + r.status);
@@ -241,6 +258,7 @@ window.aoMostrar = t => {
   $('menuLista').hidden = true;
   if (t === 'venda') abrirVenda(); else $('sacolaBtn').hidden = true;
   if (t === 'loja') abrirLoja();
+  if (t === 'clientes') window.abrirCobranca?.(); else window.pararCobranca?.();
 };
 rota();
 })();

@@ -167,6 +167,33 @@
   .passo small{display:block;color:var(--muted);margin:4px 0 4px}
   @media (max-width:420px){.opcoes{grid-template-columns:1fr}}
   @media (max-width:560px){.grid{grid-template-columns:1fr}}
+  .cb-nums{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+  .cb-num{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+  .cb-num small,.cb-num span{display:block;color:var(--muted);font-size:.78rem}
+  .cb-num b{display:block;font-size:1.1rem;margin:2px 0;color:var(--brand)}
+  .cb-num.ruim b{color:var(--err)}
+  .cb-envio{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+  .cb-envio small{display:block;color:var(--muted);font-size:.82rem}
+  .cb-envio.atraso small{color:var(--err)}
+  .cb-envio .btn{text-decoration:none;white-space:nowrap}
+  .cb-item{border:1px solid var(--line);border-left:5px solid var(--brand);border-radius:10px;padding:12px;margin-top:10px}
+  .cb-item.atraso{border-left-color:var(--err)}
+  .cb-item.hoje{border-left-color:#d98e04}
+  .cb-item.pago{border-left-color:#9aa3b2;opacity:.85}
+  .cb-item>small{display:block;color:var(--muted);font-size:.82rem;margin-top:2px}
+  .cb-topo{display:flex;justify-content:space-between;gap:8px;align-items:center}
+  .cb-st{font-size:.75rem;font-weight:700;border-radius:6px;padding:3px 7px;background:var(--soft);color:var(--brand);white-space:nowrap}
+  .cb-item.atraso .cb-st{background:#fdecea;color:var(--err)}
+  .cb-item.hoje .cb-st{background:#fff4dc;color:#946200}
+  .cb-item.pago .cb-st{background:#eef0f3;color:#6b7385}
+  .cb-valores{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0 4px;font-size:.78rem;color:var(--muted)}
+  .cb-valores b{display:block;font-size:.95rem;color:var(--text)}
+  .cb-item details{margin-top:6px;font-size:.85rem}
+  .cb-item details small{display:block;color:var(--muted)}
+  .cb-acoes{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin-top:8px}
+  .cb-acoes .btn{text-decoration:none}
+  input[type=datetime-local],input[type=search]{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:9px;font-size:1rem;background:#fff;font-family:inherit}
+  @media (max-width:560px){.cb-nums{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
@@ -181,6 +208,7 @@
     <div class="menu-lista" id="menuLista" hidden>
       <button type="button" id="abrirDono">🔒 Área do dono</button>
       <button type="button" data-ir="loja">🛒 Gerenciar loja</button>
+      <button type="button" data-ir="clientes">📒 Clientes e cobranças</button>
     </div>
   </div>
 </div></header>
@@ -453,6 +481,52 @@
       <h2>Produtos cadastrados</h2>
       <p class="hint">Use − e + para ajustar o estoque quando vender ou chegar produto.</p>
       <div id="admLista"><p class="hint">Carregando...</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="cobranca" hidden>
+  <button type="button" class="voltar" data-ir="inicio">← Voltar</button>
+  <div class="card" id="cbLogin">
+    <h2>Clientes e cobranças</h2>
+    <p class="hint">Entre com o usuário e a senha do dono.</p>
+    <div class="grid">
+      <div class="full field"><label for="cbUser">Usuário</label><input id="cbUser" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Ex.: investimentos"></div>
+      <div class="full field"><label for="cbSenha">Senha</label><input id="cbSenha" type="password" autocomplete="current-password"></div>
+    </div>
+    <p class="msg" id="cbLoginMsg"></p>
+    <br><button type="button" class="btn btn-main" id="cbEntrar">Entrar</button>
+  </div>
+  <div id="cbPainel" hidden>
+    <div class="cb-nums" id="cbNums"></div>
+    <div class="card" id="cbFila"></div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+        <h2 id="cbFormTit">Novo empréstimo</h2>
+        <button type="button" class="lnk" id="cbSair">Sair</button>
+      </div>
+      <div class="grid" style="margin-top:12px">
+        <div class="full field"><label for="eNome">Nome do cliente</label><input id="eNome" type="text" autocomplete="off" placeholder="Ex.: Maria da Silva"><div class="msg">Informe o nome.</div></div>
+        <div class="field"><label for="eTel">WhatsApp do cliente</label><input id="eTel" type="tel" inputmode="numeric" placeholder="(92) 99999-0000"><div class="msg">Informe o WhatsApp com DDD.</div></div>
+        <div class="field"><label for="eCpf">CPF <span class="opt">(opcional)</span></label><input id="eCpf" type="text" inputmode="numeric" placeholder="000.000.000-00"></div>
+        <div class="field"><label for="eValor">Valor emprestado (R$)</label><input id="eValor" type="text" inputmode="decimal" placeholder="Ex.: 300,00"><div class="msg">Informe o valor.</div></div>
+        <div class="field"><label for="ePlano">Plano</label><select id="ePlano"></select></div>
+        <div class="field"><label for="eTaxa">Juros (%)</label><input id="eTaxa" type="text" inputmode="decimal"></div>
+        <div class="field"><label for="eDias">Prazo (dias)</label><input id="eDias" type="text" inputmode="numeric"></div>
+        <div class="field"><label for="eData">Data do empréstimo</label><input id="eData" type="date"></div>
+        <div class="field"><label for="eVenc">Vencimento (dia e hora)</label><input id="eVenc" type="datetime-local"><div class="msg">Informe o vencimento.</div></div>
+        <div class="full field"><label for="eObs">Observação <span class="opt">(opcional)</span></label><textarea id="eObs" placeholder="Ex.: pagou adiantado da outra vez, prefere Pix"></textarea></div>
+      </div>
+      <div class="sim-out" id="cbTotal"></div>
+      <p class="msg" id="cbMsg"></p>
+      <br><button type="button" class="btn btn-main" id="cbSalvar">Salvar empréstimo</button>
+      <button type="button" class="btn btn-out" id="cbCancelar" style="width:100%;justify-content:center;margin-top:8px" hidden>Cancelar edição</button>
+    </div>
+    <div class="card">
+      <h2>Clientes</h2>
+      <input type="search" id="cbBusca" placeholder="Buscar pelo nome ou telefone">
+      <div class="chips" id="cbFiltros" style="margin:10px 0 0"></div>
+      <div id="cbLista"></div>
     </div>
   </div>
 </section>
@@ -844,14 +918,15 @@ function mostrar(t){
   $('formCompra').hidden = t !== 'compra';
   $('venda').hidden = t !== 'venda';
   $('lojaAdmin').hidden = t !== 'loja';
+  $('cobranca').hidden = t !== 'clientes';
   if (window.aoMostrar) aoMostrar(t);
   $('done').style.display = t === 'done' ? 'block' : 'none';
   $('barra').style.display = t === 'emprestimo' ? '' : 'none';
-  $('subtitulo').textContent = {inicio:'Escolha o que você precisa.', emprestimo:'Simule o valor e envie seus dados. Leva uns 3 minutos.', compra:'Veja quanto pagamos no seu veículo.', venda:'Escolha os produtos e monte sua sacola.', loja:'Área do dono · produtos e estoque.'}[t] || '';
+  $('subtitulo').textContent = {inicio:'Escolha o que você precisa.', emprestimo:'Simule o valor e envie seus dados. Leva uns 3 minutos.', compra:'Veja quanto pagamos no seu veículo.', venda:'Escolha os produtos e monte sua sacola.', loja:'Área do dono · produtos e estoque.', clientes:'Área do dono · clientes e cobranças.'}[t] || '';
   if (t === 'compra' && !marcasPedidas) { marcasPedidas = true; carregarMarcas(); }
   window.scrollTo({top:0, behavior:'smooth'});
 }
-const rota = () => { const h = location.hash.slice(1); mostrar(['emprestimo','compra','venda','loja'].includes(h) ? h : 'inicio'); };
+const rota = () => { const h = location.hash.slice(1); mostrar(['emprestimo','compra','venda','loja','clientes'].includes(h) ? h : 'inicio'); };
 document.addEventListener('click', e => { const b = e.target.closest('[data-ir]'); if (!b) return; const h = b.dataset.ir === 'inicio' ? '' : b.dataset.ir; if (location.hash.slice(1) === h) rota(); else location.hash = h; });
 window.addEventListener('hashchange', rota);
 
@@ -951,6 +1026,7 @@ $('formCompra').addEventListener('submit', e => {
 });
 
 </script>
+<script src="cobranca.js"></script>
 <script src="loja.js"></script>
 </body>
 </html>
