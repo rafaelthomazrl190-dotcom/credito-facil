@@ -9,6 +9,7 @@ window.CONFIG = {
   supabaseChave: 'sb_publishable_aT-BlY0TA85AlRrcEvC4Uw_qLfqqWmE',            // chave pública do Supabase (anon / publishable)
   bucket: 'pedidos',            // pasta de arquivos no Supabase
   senhaDono: '1234',            // senha da área do dono (menu de 3 pontinhos)
+  compraPercentual: 35,         // Compra de veículo: quanto pagamos da tabela FIPE (%)
   valores: [100, 200, 300, 500, 1000],
   planos: [
     { nome: 'Quinzenal', dias: 15, taxa: 40 },

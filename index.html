@@ -101,6 +101,22 @@
   .linha-plano .rm{background:transparent;border:1px solid var(--line);border-radius:9px;width:44px;height:44px;cursor:pointer;color:var(--err);font-size:1.1rem}
   @media (max-width:560px){.linha-plano{grid-template-columns:1fr 1fr}.linha-plano > div:first-child{grid-column:1/-1}}
   .logo{max-height:48px;max-width:180px;display:block;margin-bottom:6px}
+  .opcoes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .opcao{border:2px solid var(--line);border-radius:14px;background:#fff;padding:18px 14px;text-align:left;cursor:pointer;font:inherit;color:var(--text);display:flex;flex-direction:column;gap:6px;min-height:130px}
+  .opcao:hover{border-color:var(--brand)}
+  .opcao .ico{font-size:1.9rem}
+  .opcao b{font-size:1.08rem}
+  .opcao small{color:var(--muted);font-size:.85rem}
+  .opcao.breve{opacity:.6;cursor:default}
+  .opcao.breve:hover{border-color:var(--line)}
+  .voltar{background:none;border:0;color:var(--brand);font-weight:600;font-size:.95rem;padding:6px 0 12px;cursor:pointer}
+  select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:9px;font-size:1rem;background:#fff;color:var(--text)}
+  select:disabled{background:#f4f6f8;color:var(--muted)}
+  .fipe-out{margin-top:14px;border-radius:12px;background:var(--soft);padding:14px 16px;display:none}
+  .fipe-out div{display:flex;justify-content:space-between;gap:10px;padding:4px 0;font-size:.95rem}
+  .fipe-out span:last-child{text-align:right}
+  .fipe-out .tot{border-top:1px solid color-mix(in srgb,var(--brand) 25%,#fff);margin-top:6px;padding-top:10px;font-size:1.2rem;font-weight:700;color:var(--brand)}
+  .aviso-compra{background:#fff7e6;border:1px solid #f5d08a;border-radius:10px;padding:10px 12px;font-size:.9rem;margin-bottom:12px}
   .btn-zap{background:#25d366;color:#fff;text-decoration:none;width:100%;justify-content:center;padding:15px;margin-top:8px}
   .btn-zap:hover{background:#1ebe5a}
   .passo{text-align:left;border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}
@@ -114,6 +130,7 @@
   .resumo span:last-child{text-align:right}
   main,.card{min-width:0;max-width:100%}
   .passo small{display:block;color:var(--muted);margin:4px 0 4px}
+  @media (max-width:420px){.opcoes{grid-template-columns:1fr}}
   @media (max-width:560px){.grid{grid-template-columns:1fr}}
 </style>
 </head>
@@ -122,7 +139,7 @@
   <div>
     <img class="logo" id="logo" alt="" hidden>
     <h1 data-nome>Crédito Fácil</h1>
-    <p>Simule o valor e envie seus dados. Leva uns 3 minutos.</p>
+    <p id="subtitulo">Escolha o que você precisa.</p>
   </div>
   <div class="menu">
     <button type="button" class="pontos" id="btnMenu" aria-label="Mais opções" aria-expanded="false">⋮</button>
@@ -162,7 +179,20 @@
 </div>
 
 <main>
-<form id="form" novalidate>
+<section id="inicio">
+  <div class="card">
+    <h2>Como podemos ajudar?</h2>
+    <p class="hint">Toque em uma opção.</p>
+    <div class="opcoes">
+      <button type="button" class="opcao" data-ir="emprestimo"><span class="ico">💰</span><b>Empréstimo</b><small>Simule o valor e peça seu crédito</small></button>
+      <button type="button" class="opcao" data-ir="compra"><span class="ico">🚗</span><b>Compra</b><small>Compramos seu carro ou moto pela tabela FIPE</small></button>
+      <button type="button" class="opcao breve" id="opVenda" disabled><span class="ico">🏷️</span><b>Venda</b><small>Em breve</small></button>
+    </div>
+  </div>
+</section>
+
+<form id="form" novalidate hidden>
+  <button type="button" class="voltar" data-ir="inicio">← Voltar</button>
 
   <section class="card">
     <h2><span class="n">1</span>Simule seu crédito</h2>
@@ -257,6 +287,82 @@
   </section>
 </form>
 
+<form id="formCompra" novalidate hidden>
+  <button type="button" class="voltar" data-ir="inicio">← Voltar</button>
+  <section class="card">
+    <h2><span class="n">1</span>Seu veículo na tabela FIPE</h2>
+    <p class="hint">Escolha o tipo, a marca, o modelo e o ano.</p>
+    <div class="aviso-compra">Compramos por <b id="cPctTxt">35%</b> do valor da tabela FIPE do seu veículo.</div>
+    <div class="chips" id="cTipo">
+      <button type="button" class="chip on" data-t="carros">🚗 Carro</button>
+      <button type="button" class="chip" data-t="motos">🏍️ Moto</button>
+    </div>
+    <div class="grid">
+      <div class="full field"><label for="cMarca">Marca</label><select id="cMarca"><option value="">Carregando...</option></select></div>
+      <div class="full field"><label for="cModelo">Modelo</label><select id="cModelo" disabled><option value="">Escolha a marca primeiro</option></select></div>
+      <div class="full field"><label for="cAno">Ano</label><select id="cAno" disabled><option value="">Escolha o modelo primeiro</option></select></div>
+    </div>
+    <p class="msg" id="fipeMsg">Escolha marca, modelo e ano para ver o valor.</p>
+    <div class="fipe-out" id="fipeOut">
+      <div><span>Valor na tabela FIPE</span><span id="fValor"></span></div>
+      <div><span>Código FIPE</span><span id="fCodigo"></span></div>
+      <div><span>Referência</span><span id="fMes"></span></div>
+      <div class="tot"><span>Nossa oferta (<span id="fPct"></span>)</span><span id="fOferta"></span></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">2</span>Sobre o veículo</h2>
+    <div class="grid">
+      <div class="field"><label for="cPlaca">Placa</label><input id="cPlaca" type="text" maxlength="8" placeholder="ABC1D23" required style="text-transform:uppercase"><div class="msg">Informe a placa.</div></div>
+      <div class="field"><label for="cKm">Quilometragem</label><input id="cKm" type="text" inputmode="numeric" placeholder="Ex.: 85.000" required><div class="msg">Informe a quilometragem.</div></div>
+      <div class="field"><label for="cCor">Cor</label><input id="cCor" type="text" required><div class="msg">Informe a cor.</div></div>
+      <div class="field"><label for="cEstado">Estado de conservação</label><select id="cEstado"><option>Ótimo</option><option selected>Bom</option><option>Regular</option><option>Precisa de reparos</option></select></div>
+      <div class="field"><label for="cDebitos">Tem débitos, multas ou financiamento?</label><select id="cDebitos"><option>Não</option><option>Sim</option><option>Não sei</option></select></div>
+      <div class="field"><label for="cDono">O veículo está no seu nome?</label><select id="cDono"><option>Sim</option><option>Não</option></select></div>
+      <div class="full field"><label for="cObs">Observações <span class="opt">(opcional)</span></label><input id="cObs" type="text" placeholder="Ex.: pneus novos, batida na porta"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">3</span>Seus dados</h2>
+    <div class="grid">
+      <div class="full field"><label for="cNome">Nome completo</label><input id="cNome" type="text" required autocomplete="name"><div class="msg">Preencha o nome.</div></div>
+      <div class="field"><label for="cCpf">CPF</label><input id="cCpf" type="text" inputmode="numeric" maxlength="14" placeholder="000.000.000-00" required><div class="msg">CPF incompleto.</div></div>
+      <div class="field"><label for="cTel">Telefone / WhatsApp</label><input id="cTel" type="tel" inputmode="numeric" maxlength="15" placeholder="(00) 00000-0000" required><div class="msg">Telefone incompleto.</div></div>
+      <div class="field"><label for="cCidade">Cidade</label><input id="cCidade" type="text" required><div class="msg">Informe a cidade.</div></div>
+      <div class="field"><label for="cUf">Estado</label><input id="cUf" type="text" maxlength="2" required style="text-transform:uppercase"><div class="msg">Informe o estado.</div></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">4</span>Fotos do veículo</h2>
+    <p class="hint">Fotos de dia, com o veículo inteiro aparecendo.</p>
+    <div class="uploads">
+      <label class="drop" data-req="1"><input type="file" accept="image/*" capture="environment"><span class="ico">🚘</span><strong>Frente</strong><small>Com a placa</small></label>
+      <label class="drop" data-req="1"><input type="file" accept="image/*" capture="environment"><span class="ico">🚘</span><strong>Traseira</strong><small>Com a placa</small></label>
+      <label class="drop" data-req="1"><input type="file" accept="image/*" capture="environment"><span class="ico">↔️</span><strong>Lateral esquerda</strong><small>O lado inteiro</small></label>
+      <label class="drop" data-req="1"><input type="file" accept="image/*" capture="environment"><span class="ico">↔️</span><strong>Lateral direita</strong><small>O lado inteiro</small></label>
+      <label class="drop" data-req="1"><input type="file" accept="image/*" capture="environment"><span class="ico">🎛️</span><strong>Painel</strong><small>Ligado, com a quilometragem</small></label>
+      <label class="drop" data-req="1"><input type="file" accept="image/*,application/pdf" capture="environment"><span class="ico">📄</span><strong>Documento do veículo</strong><small>CRLV</small></label>
+      <label class="drop"><input type="file" accept="image/*" capture="environment"><span class="ico">💺</span><strong>Interior</strong><small>Opcional · bancos e volante</small></label>
+      <label class="drop"><input type="file" accept="video/*" capture="environment"><span class="ico">🎥</span><strong>Vídeo do veículo</strong><small>Opcional · ligado, até 50 MB</small></label>
+    </div>
+    <p class="msg" id="cFotosMsg" style="margin-top:10px">Envie as 6 fotos obrigatórias.</p>
+  </section>
+
+  <section class="card">
+    <div class="check field">
+      <input type="checkbox" id="cAceite">
+      <label for="cAceite" style="font-weight:400">Autorizo o uso destes dados e fotos apenas para avaliar a compra do meu veículo, conforme a Política de Privacidade (LGPD).</label>
+    </div>
+    <p class="msg" id="cAceiteMsg">Marque a autorização para continuar.</p>
+    <br>
+    <button type="submit" class="btn btn-main" id="cEnviar">Enviar meu veículo para avaliação</button>
+    <p class="note">Ao enviar, os dados vão direto para o WhatsApp da <span data-nome></span>. A oferta final depende da avaliação do veículo.</p>
+  </section>
+</form>
+
 <section class="card done" id="done">
   <div class="ok">✅</div>
   <h2 style="justify-content:center" id="dTitulo">Faltam 2 passos rápidos</h2>
@@ -278,7 +384,7 @@
     <p class="note" id="arqStatus"></p>
     <div id="arqLista" class="arq-lista"></div>
   </div>
-  <p style="font-size:1.3rem;font-weight:700;color:var(--brand);margin:6px 0">Total a pagar: <span id="dTotal"></span></p>
+  <p style="font-size:1.3rem;font-weight:700;color:var(--brand);margin:6px 0"><span id="dRotulo">Total a pagar</span>: <span id="dTotal"></span></p>
   <div class="resumo" id="resumo"></div>
   <br>
   <button class="btn btn-out" onclick="location.reload()">Preencher de novo</button>
@@ -297,7 +403,7 @@ const so = v => String(v).replace(/\D/g,'');
 
 // Configuração do cliente (arquivo config.js). Valores padrão se faltar algo.
 const C = Object.assign({
-  id: 'credito', nome: 'Crédito', whatsapp: '', supabaseUrl: '', supabaseChave: '', bucket: 'pedidos', cor: '#0f6b4f', logo: '', senhaDono: '1234',
+  id: 'credito', nome: 'Crédito', whatsapp: '', compraPercentual: 35, supabaseUrl: '', supabaseChave: '', bucket: 'pedidos', cor: '#0f6b4f', logo: '', senhaDono: '1234',
   valores: [100,200,300,500,1000],
   planos: [{nome:'Quinzenal', dias:15, taxa:40}, {nome:'Mensal', dias:30, taxa:60}]
 }, window.CONFIG || {});
@@ -403,7 +509,7 @@ $('cpf').addEventListener('input', e => {
   v = v.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2');
   e.target.value = v;
 });
-['tel','telMae','telPai','zapDono'].forEach(id => $(id).addEventListener('input', e => {
+['tel','telMae','telPai','zapDono','cTel'].forEach(id => $(id).addEventListener('input', e => {
   let v = so(e.target.value).slice(0,11);
   v = v.length > 10 ? v.replace(/(\d{2})(\d{5})(\d{0,4})/,'($1) $2-$3')
     : v.replace(/(\d{2})(\d{0,4})(\d{0,4})/,'($1) $2-$3');
@@ -475,13 +581,13 @@ $('form').addEventListener('submit', e => {
   let ok = true;
   const minLen = {cpf:14, tel:14, cep:9};
   ['telMae','telPai'].forEach(id => { const i = $(id), bad = i.value && i.value.length < 14; i.closest('.field').classList.toggle('invalid', bad); if (bad) ok = false; });
-  document.querySelectorAll('input[required]').forEach(i => {
+  $('form').querySelectorAll('input[required]').forEach(i => {
     const f = i.closest('.field');
     const bad = !i.value.trim() || (minLen[i.id] && i.value.length < minLen[i.id]);
     f.classList.toggle('invalid', bad); if (bad) ok = false;
   });
   let faltaFoto = false;
-  document.querySelectorAll('.drop[data-req]').forEach(d => {
+  $('form').querySelectorAll('.drop[data-req]').forEach(d => {
     const vazio = !d.querySelector('input').files.length;
     d.classList.toggle('invalid', vazio); if (vazio) faltaFoto = true;
   });
@@ -494,8 +600,10 @@ $('form').addEventListener('submit', e => {
   if (!$('aceite').checked) ok = false;
   if (!ok) { document.querySelector('.invalid, .msg[style*="block"]')?.scrollIntoView({behavior:'smooth',block:'center'}); return; }
 
-  const fotos = [...document.querySelectorAll('.drop input')].filter(i => i.files.length).length;
+  const fotos = [...$('form').querySelectorAll('.drop input')].filter(i => i.files.length).length;
+  tipoAtual = 'emprestimo'; tituloMsg = 'Novo pedido de crédito';
   const sim = simular();
+  $('dRotulo').textContent = 'Total a pagar';
   $('dTotal').textContent = brl(sim.total);
   const linhas = [
     ['Valor pedido', brl(sim.v)], ['Plano', `${sim.plano.nome} · ${pct(sim.t)}`], ['Vencimento', vence(sim.plano.dias)], ['Total a pagar', brl(sim.total)],
@@ -508,14 +616,14 @@ $('form').addEventListener('submit', e => {
   ];
   $('resumo').innerHTML = linhas.map(([k,v]) => `<div><span>${k}</span><span>${v.replace(/</g,'&lt;')}</span></div>`).join('');
   const destino = zapDono ? '55' + zapDono : '';
-  $('form').style.display = 'none'; $('barra').style.display = 'none'; $('done').style.display = 'block';
-  window.scrollTo({top:0,behavior:'smooth'});
+  mostrar('done');
   if (C.supabaseUrl && C.supabaseChave) { enviarArquivos(linhas, destino); return; }
   doisPassos(linhas, destino, '');
 });
 
 // Monta a mensagem e o link do WhatsApp
-const montarTexto = (linhas, fim) => `*Novo pedido de crédito · ${C.nome}*\n\n` + linhas.map(([k,v]) => `*${k}:* ${v}`).join('\n') + fim;
+let tipoAtual = 'emprestimo', tituloMsg = 'Novo pedido de crédito';
+const montarTexto = (linhas, fim) => `*${tituloMsg} · ${C.nome}*\n\n` + linhas.map(([k,v]) => `*${k}:* ${v}`).join('\n') + fim;
 const zapUrl = (destino, texto) => 'https://wa.me/' + destino + '?text=' + encodeURIComponent(texto);
 function doisPassos(linhas, destino, motivo){
   $('envio').hidden = true; $('passo1').hidden = false; $('passo2').hidden = false;
@@ -577,8 +685,10 @@ async function enviarArquivos(linhas, destino){
 const semAcento = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
 const EXT = {'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/heic':'heic','image/heif':'heif','video/mp4':'mp4','video/quicktime':'mov','video/webm':'webm','application/pdf':'pdf'};
 function arquivosDoPedido(){
-  const nome = semAcento($('nome').value.trim().split(' ')[0] || 'cliente');
-  return [...document.querySelectorAll('.drop input'), $('video')].filter(i => i.files.length).map(i => {
+  const compra = tipoAtual === 'compra';
+  const nome = semAcento((compra ? $('cNome') : $('nome')).value.trim().split(' ')[0] || 'cliente');
+  const entradas = compra ? [...$('formCompra').querySelectorAll('.drop input')] : [...$('form').querySelectorAll('.drop input'), $('video')];
+  return entradas.filter(i => i.files.length).map(i => {
     const f = i.files[0];
     const ext = EXT[f.type] || (f.name.split('.').pop() || 'bin').toLowerCase();
     const rotulo = i.id === 'video' ? 'Video' : i.closest('label').querySelector('strong').textContent;
@@ -615,6 +725,113 @@ $('btnArq').addEventListener('click', async () => {
   if (r === 'ok') $('arqStatus').textContent = '✔ Pronto! Se você escolheu a conversa da ' + C.nome + ', as fotos e o vídeo foram enviados.';
   else if (r !== 'cancelado') umPorUm(lista, r);
 });
+// ---------- Navegação entre as telas ----------
+let marcasPedidas = false;
+function mostrar(t){
+  $('inicio').hidden = t !== 'inicio';
+  $('form').hidden = t !== 'emprestimo';
+  $('formCompra').hidden = t !== 'compra';
+  $('done').style.display = t === 'done' ? 'block' : 'none';
+  $('barra').style.display = t === 'emprestimo' ? '' : 'none';
+  $('subtitulo').textContent = {inicio:'Escolha o que você precisa.', emprestimo:'Simule o valor e envie seus dados. Leva uns 3 minutos.', compra:'Veja quanto pagamos no seu veículo.'}[t] || '';
+  if (t === 'compra' && !marcasPedidas) { marcasPedidas = true; carregarMarcas(); }
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+const rota = () => { const h = location.hash.slice(1); mostrar(['emprestimo','compra'].includes(h) ? h : 'inicio'); };
+document.addEventListener('click', e => { const b = e.target.closest('[data-ir]'); if (!b) return; const h = b.dataset.ir === 'inicio' ? '' : b.dataset.ir; if (location.hash.slice(1) === h) rota(); else location.hash = h; });
+window.addEventListener('hashchange', rota);
+
+// ---------- Compra de veículo pela tabela FIPE ----------
+const FIPE = 'https://parallelum.com.br/fipe/api/v1/';
+const PCT_COMPRA = Number(C.compraPercentual) || 35;
+$('cPctTxt').textContent = pct(PCT_COMPRA);
+let cTipo = 'carros', fipe = null;
+const fipeGet = async p => { const r = await fetch(FIPE + p); if (!r.ok) throw new Error('FIPE ' + r.status); return r.json(); };
+const travar = (sel, txt) => { sel.innerHTML = `<option value="">${esc(txt)}</option>`; sel.disabled = true; };
+const preencherSel = (sel, itens, ph) => { sel.innerHTML = `<option value="">${esc(ph)}</option>` + itens.map(i => `<option value="${esc(i.codigo)}">${esc(i.nome)}</option>`).join(''); sel.disabled = !itens.length; };
+function limparFipe(){ fipe = null; $('fipeOut').style.display = 'none'; }
+function falhaFipe(){
+  $('fipeMsg').textContent = 'Não foi possível consultar a tabela FIPE agora. Toque aqui para tentar de novo.';
+  $('fipeMsg').style.display = 'block'; $('fipeMsg').style.cursor = 'pointer';
+  $('fipeMsg').onclick = () => { $('fipeMsg').onclick = null; $('fipeMsg').style.display = 'none'; carregarMarcas(); };
+}
+async function carregarMarcas(){
+  limparFipe(); travar($('cModelo'), 'Escolha a marca primeiro'); travar($('cAno'), 'Escolha o modelo primeiro'); travar($('cMarca'), 'Carregando marcas...');
+  try { const m = await fipeGet(cTipo + '/marcas'); m.sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')); preencherSel($('cMarca'), m, 'Escolha a marca'); }
+  catch (_) { travar($('cMarca'), 'Tabela FIPE indisponível'); falhaFipe(); }
+}
+$('cTipo').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b || b.dataset.t === cTipo) return;
+  cTipo = b.dataset.t; $('cTipo').querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c === b)); carregarMarcas();
+});
+$('cMarca').addEventListener('change', async () => {
+  limparFipe(); travar($('cAno'), 'Escolha o modelo primeiro');
+  const m = $('cMarca').value; if (!m) { travar($('cModelo'), 'Escolha a marca primeiro'); return; }
+  travar($('cModelo'), 'Carregando modelos...');
+  try { const d = await fipeGet(`${cTipo}/marcas/${m}/modelos`); preencherSel($('cModelo'), d.modelos, 'Escolha o modelo'); }
+  catch (_) { travar($('cModelo'), 'Não carregou. Escolha a marca de novo'); falhaFipe(); }
+});
+$('cModelo').addEventListener('change', async () => {
+  limparFipe(); const mo = $('cModelo').value; if (!mo) { travar($('cAno'), 'Escolha o modelo primeiro'); return; }
+  travar($('cAno'), 'Carregando anos...');
+  try { const d = await fipeGet(`${cTipo}/marcas/${$('cMarca').value}/modelos/${mo}/anos`); preencherSel($('cAno'), d.map(a => ({codigo:a.codigo, nome:a.nome.replace(/^32000/, 'Zero km')})), 'Escolha o ano'); }
+  catch (_) { travar($('cAno'), 'Não carregou. Escolha o modelo de novo'); falhaFipe(); }
+});
+$('cAno').addEventListener('change', async () => {
+  limparFipe(); const a = $('cAno').value; if (!a) return;
+  try {
+    const d = await fipeGet(`${cTipo}/marcas/${$('cMarca').value}/modelos/${$('cModelo').value}/anos/${a}`);
+    const valor = num(String(d.Valor).replace(/[^\d,]/g, ''));
+    fipe = {valor, marca:d.Marca, modelo:d.Modelo, ano: d.AnoModelo === 32000 ? 'Zero km' : String(d.AnoModelo), combustivel:d.Combustivel, codigo:d.CodigoFipe, mes:d.MesReferencia, oferta: Math.round(valor * PCT_COMPRA) / 100};
+    $('fValor').textContent = brl(fipe.valor); $('fCodigo').textContent = fipe.codigo; $('fMes').textContent = fipe.mes;
+    $('fPct').textContent = pct(PCT_COMPRA) + ' da FIPE'; $('fOferta').textContent = brl(fipe.oferta);
+    $('fipeOut').style.display = 'block'; $('fipeMsg').style.display = 'none';
+  } catch (_) { falhaFipe(); }
+});
+$('cCpf').addEventListener('input', e => {
+  let v = so(e.target.value).slice(0,11);
+  e.target.value = v.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2');
+});
+$('cKm').addEventListener('input', e => { const v = so(e.target.value).slice(0,7); e.target.value = v ? Number(v).toLocaleString('pt-BR') : ''; });
+$('formCompra').addEventListener('submit', e => {
+  e.preventDefault();
+  let ok = true;
+  if (!fipe) { $('fipeMsg').textContent = 'Escolha marca, modelo e ano para ver o valor.'; $('fipeMsg').style.display = 'block'; ok = false; }
+  const minLen = {cCpf:14, cTel:14};
+  $('formCompra').querySelectorAll('input[required]').forEach(i => {
+    const bad = !i.value.trim() || (minLen[i.id] && i.value.length < minLen[i.id]);
+    i.closest('.field').classList.toggle('invalid', bad); if (bad) ok = false;
+  });
+  let falta = false;
+  $('formCompra').querySelectorAll('.drop[data-req]').forEach(d => { const v = !d.querySelector('input').files.length; d.classList.toggle('invalid', v); if (v) falta = true; });
+  const grande = [...$('formCompra').querySelectorAll('.drop input')].some(i => i.files[0] && i.files[0].size > 50 * 1048576);
+  $('cFotosMsg').textContent = grande ? 'Tem arquivo maior que 50 MB. Grave um vídeo mais curto.' : 'Envie as 6 fotos obrigatórias.';
+  $('cFotosMsg').style.display = (falta || grande) ? 'block' : 'none';
+  if (falta || grande) ok = false;
+  $('cAceiteMsg').style.display = $('cAceite').checked ? 'none' : 'block';
+  if (!$('cAceite').checked) ok = false;
+  if (!ok) { $('formCompra').querySelector('.invalid, .msg[style*="block"]')?.scrollIntoView({behavior:'smooth', block:'center'}); return; }
+
+  tipoAtual = 'compra'; tituloMsg = 'Proposta de compra de veículo';
+  const n = [...$('formCompra').querySelectorAll('.drop input')].filter(i => i.files.length).length;
+  const linhas = [
+    ['Tipo', cTipo === 'motos' ? 'Moto' : 'Carro'], ['Veículo', `${fipe.marca} ${fipe.modelo}`], ['Ano', `${fipe.ano} · ${fipe.combustivel}`],
+    ['Valor FIPE', brl(fipe.valor)], ['Código FIPE', fipe.codigo], ['Referência FIPE', fipe.mes], [`Oferta (${pct(PCT_COMPRA)} da FIPE)`, brl(fipe.oferta)],
+    ['Placa', $('cPlaca').value.toUpperCase()], ['Quilometragem', $('cKm').value + ' km'], ['Cor', $('cCor').value],
+    ['Conservação', $('cEstado').value], ['Débitos, multas ou financiamento', $('cDebitos').value], ['Está no nome do vendedor', $('cDono').value],
+    ['Observações', $('cObs').value || '·'],
+    ['Nome', $('cNome').value], ['CPF', $('cCpf').value], ['Telefone', $('cTel').value], ['Cidade', `${$('cCidade').value}/${$('cUf').value.toUpperCase()}`],
+    ['Fotos e vídeo', `${n} arquivo(s)`]
+  ];
+  $('dRotulo').textContent = 'Nossa oferta'; $('dTotal').textContent = brl(fipe.oferta);
+  $('resumo').innerHTML = linhas.map(([k, v]) => `<div><span>${esc(k)}</span><span>${esc(v)}</span></div>`).join('');
+  const destino = zapDono ? '55' + zapDono : '';
+  mostrar('done');
+  if (C.supabaseUrl && C.supabaseChave) { enviarArquivos(linhas, destino); return; }
+  doisPassos(linhas, destino, '');
+});
+
+rota();
 </script>
 </body>
 </html>
