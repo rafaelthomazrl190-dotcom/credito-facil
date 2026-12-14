@@ -528,6 +528,17 @@
       <div class="chips" id="cbFiltros" style="margin:10px 0 0"></div>
       <div id="cbLista"></div>
     </div>
+    <div class="card">
+      <h2>💾 Cópia de segurança</h2>
+      <p class="hint">Os dados ficam guardados na nuvem (Supabase) e não somem se o celular quebrar. Mesmo assim, baixe uma cópia toda semana e guarde no Google Drive ou no e-mail.</p>
+      <p class="hint" id="bkUltimo" style="margin-top:-6px"></p>
+      <div class="cb-acoes">
+        <button type="button" class="btn btn-sm" id="bkPlanilha">Baixar planilha (Excel)</button>
+        <button type="button" class="btn btn-sm" id="bkCompleta">Baixar cópia completa</button>
+        <label class="lnk" style="cursor:pointer">Restaurar de uma cópia<input type="file" id="bkRestaurar" accept=".json,application/json" hidden></label>
+      </div>
+      <p class="msg" id="bkMsg"></p>
+    </div>
   </div>
 </section>
 

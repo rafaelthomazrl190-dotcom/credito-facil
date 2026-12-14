@@ -254,4 +254,60 @@ $('cbSalvar').addEventListener('click', async () => {
   limparForm(); msgForm('✔ Empréstimo salvo.', true); setTimeout(() => msgForm(''), 2500);
   carregar();
 });
+
+// ---------- Cópia de segurança ----------
+const msgBk = (t, ok) => { $('bkMsg').textContent = t; $('bkMsg').style.display = t ? 'block' : 'none'; $('bkMsg').style.color = ok ? 'var(--brand)' : ''; };
+const hojeArq = () => hojeInput();
+function baixar(nome, conteudo, tipo){
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([conteudo], {type: tipo})); a.download = nome;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+function marcarBackup(){ localStorage.setItem(chave('ultimoBackup'), new Date().toISOString()); mostrarUltimo(); }
+function mostrarUltimo(){
+  const u = localStorage.getItem(chave('ultimoBackup'));
+  const d = u ? diasEntre(new Date(u), new Date()) : null;
+  $('bkUltimo').innerHTML = u ? `Última cópia baixada neste aparelho: ${dataBR(u)}${d >= 7 ? ' · <b style="color:var(--err)">já passou de 7 dias, baixe uma nova</b>' : ''}` : '<b style="color:var(--err)">Nenhuma cópia baixada neste aparelho ainda.</b>';
+}
+async function lerTudo(){
+  const [e, p] = await Promise.all([CF.sb().from('emprestimos').select('*'), CF.sb().from('produtos').select('*')]);
+  if (e.error) throw new Error(e.error.message);
+  return {emprestimos: e.data, produtos: p.error ? [] : p.data};
+}
+$('bkPlanilha').addEventListener('click', async () => {
+  msgBk('');
+  try {
+    const {emprestimos} = await lerTudo();
+    const cel = v => { const t = v == null ? '' : String(v); return /[;"\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
+    const n = v => Number(v || 0).toFixed(2).replace('.', ',');
+    const linhas = [['Nome', 'WhatsApp', 'CPF', 'Valor emprestado', 'Juros %', 'Total', 'Já pago', 'Falta pagar', 'Plano', 'Data do empréstimo', 'Vencimento', 'Situação', 'Quitado em', 'Observação']]
+      .concat(emprestimos.map(e => [e.nome, fone(e.telefone), e.cpf, n(e.valor), n(e.taxa), n(e.total), n(e.pago), n(falta(e)), e.plano, dataBR(e.data_emprestimo + 'T12:00'), dataBR(e.vencimento) + ' ' + horaBR(e.vencimento), situacao(e).txt, e.quitado_em ? dataBR(e.quitado_em) : '', e.obs]));
+    baixar(`clientes-${C.id}-${hojeArq()}.csv`, '\ufeff' + linhas.map(l => l.map(cel).join(';')).join('\r\n'), 'text/csv;charset=utf-8');
+    msgBk(`✔ Planilha baixada com ${emprestimos.length} ${emprestimos.length === 1 ? 'cliente' : 'clientes'}.`, true);
+  } catch (e) { msgBk('Não foi possível baixar: ' + e.message); }
+});
+$('bkCompleta').addEventListener('click', async () => {
+  msgBk('');
+  try {
+    const dados = await lerTudo();
+    baixar(`copia-${C.id}-${hojeArq()}.json`, JSON.stringify({sistema: 'credito', empresa: C.nome, id: C.id, gerado: new Date().toISOString(), ...dados}, null, 1), 'application/json');
+    marcarBackup();
+    msgBk(`✔ Cópia completa baixada: ${dados.emprestimos.length} ${dados.emprestimos.length === 1 ? 'cliente' : 'clientes'} e ${dados.produtos.length} ${dados.produtos.length === 1 ? 'produto' : 'produtos'}. Guarde este arquivo no Google Drive ou no e-mail.`, true);
+  } catch (e) { msgBk('Não foi possível baixar: ' + e.message); }
+});
+$('bkRestaurar').addEventListener('change', async ev => {
+  msgBk(''); const f = ev.target.files[0]; ev.target.value = ''; if (!f) return;
+  let c;
+  try { c = JSON.parse(await f.text()); } catch (_) { return msgBk('Este arquivo não é uma cópia do sistema.'); }
+  if (c.sistema !== 'credito' || !Array.isArray(c.emprestimos)) return msgBk('Este arquivo não é uma cópia do sistema.');
+  if (c.id && c.id !== C.id && !confirm(`Esta cópia é de outra empresa (${c.empresa}). Restaurar mesmo assim?`)) return;
+  const prods = Array.isArray(c.produtos) ? c.produtos : [];
+  if (!confirm(`Restaurar a cópia de ${dataBR(c.gerado)}?\n\n${c.emprestimos.length} clientes e ${prods.length} produtos.\n\nQuem está na cópia volta como estava naquele dia. Quem foi cadastrado depois continua aqui, nada é apagado.`)) return;
+  try {
+    if (c.emprestimos.length) { const {error} = await CF.sb().from('emprestimos').upsert(c.emprestimos); if (error) throw new Error(error.message); }
+    if (prods.length) { const {error} = await CF.sb().from('produtos').upsert(prods); if (error) throw new Error('produtos: ' + error.message); }
+    await carregar();
+    msgBk(`✔ Cópia restaurada: ${c.emprestimos.length} ${c.emprestimos.length === 1 ? 'cliente' : 'clientes'} e ${prods.length} ${prods.length === 1 ? 'produto' : 'produtos'}.`, true);
+  } catch (e) { msgBk('Não foi possível restaurar: ' + e.message); }
+});
+mostrarUltimo();
 })();
